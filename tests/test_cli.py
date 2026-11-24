@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from hf_tutor.cli import main
@@ -113,3 +115,77 @@ def test_app_without_a_port_lets_streamlit_pick_its_default(monkeypatch: pytest.
 
 # Headless skips Streamlit's first-run email prompt, which otherwise blocks startup.
 HEADLESS_FLAGS = ["--server.headless", "true", "--browser.gatherUsageStats", "false"]
+
+
+def test_help_lists_the_eval_command(capsys: pytest.CaptureFixture[str]) -> None:
+    main([])
+
+    assert "eval" in capsys.readouterr().out
+
+
+def test_eval_retrieval_help_documents_the_options(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        main(["eval", "retrieval", "--help"])
+
+    out = capsys.readouterr().out
+    assert exit_info.value.code == 0
+    assert "--k" in out and "--embedding-model" in out and "evals/results" in out
+
+
+def test_eval_retrieval_without_quizzes_fails_with_a_clear_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("HF_TUTOR_DATA_DIR", str(tmp_path / "data"))
+
+    with pytest.raises(SystemExit) as exit_info:
+        main(["eval", "retrieval"])
+
+    message = exit_info.value.code
+    assert message.startswith("hf-tutor: ") and "quizzes.jsonl not found" in message
+    assert "hf-tutor ingest" in message
+    assert capsys.readouterr().out == ""
+    assert not (tmp_path / "evals").exists()
+
+
+def test_eval_retrieval_prints_the_tables_and_the_output_paths(
+    monkeypatch: pytest.MonkeyPatch, tmp_path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from hf_tutor.evals.retrieval import RetrievalEvalReport
+
+    calls: dict = {}
+    summary = {"queries": 2, "at_k": {1: {"hit": 0.5, "mrr": 0.5, "precision": 0.25, "zero_hit_queries": 1}}}
+    report = RetrievalEvalReport(
+        model="m/x",
+        k=1,
+        ks=[1],
+        dataset_size=2,
+        timestamp="t",
+        metrics={"overall": summary, "per_course": {"llm-course": summary}},
+        json_path=tmp_path / "r.json",
+        errors_path=tmp_path / "r-errors.csv",
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        "hf_tutor.evals.retrieval.run_retrieval_eval",
+        lambda settings, factory, model, k, results_dir: (
+            calls.update(model=model, k=k, dir=results_dir) or report
+        ),
+    )
+
+    main(["eval", "retrieval", "--k", "1", "--embedding-model", "m/x"])
+
+    out = capsys.readouterr().out
+    assert calls == {"model": "m/x", "k": 1, "dir": Path("evals/results")}
+    assert "llm-course" in out and "0.500" in out and "r.json" in out and "r-errors.csv" in out
+
+
+def test_eval_retrieval_rejects_a_non_positive_k(
+    monkeypatch: pytest.MonkeyPatch, tmp_path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(SystemExit) as exit_info:
+        main(["eval", "retrieval", "--k", "0"])
+
+    assert exit_info.value.code == "hf-tutor: --k must be at least 1"

@@ -40,6 +40,7 @@ uv run hf-tutor --help
 uv run hf-tutor ingest                                # once: fetch the courses and build the local index (no API key)
 uv run hf-tutor chat [--student ID] [--thread ID]     # chat with the tutor; /exit or Ctrl-D to quit
 uv run hf-tutor app [--port N]                        # Streamlit app: student chat + teacher panel
+uv run hf-tutor eval retrieval [--k N] [--embedding-model NAME]   # offline retrieval eval (no API key)
 ```
 
 `chat` needs `OPENROUTER_API_KEY` and an ingested index. Reuse the same `--thread` to resume a
@@ -64,6 +65,21 @@ In the chat, ask a course question for **Socratic** tutoring, ask for a quiz ("q
 
 The fixed messages (exam instructions, feedback labels, skip and clarification prompts) follow
 `HF_TUTOR_LANGUAGE`; the explanations of the gold exam answers are course content and stay in English.
+
+### Retrieval evaluation
+
+`hf-tutor eval retrieval` uses every question of `data/quizzes.jsonl` (the question stem only, no answer
+choices) as a query against the index and reports hit@k, MRR@k, and precision@k for k = 1, 3, 5 (plus `--k`),
+overall and per course, with the number of queries that have no relevant chunk in the top-k. Relevance is
+approximate: a retrieved chunk is relevant when it has the quiz's course and unit (quiz pages are not indexed,
+so a hit is always content from the unit the question was written for). Precision@k is the share of relevant
+chunks among the chunks retrieved.
+
+With `--embedding-model NAME` different from `HF_TUTOR_EMBEDDING_MODEL`, the command builds a separate index
+under `HF_TUTOR_DATA_DIR/eval_indexes/<model>/` from `data/raw` (the main index is never touched) and reuses it
+on later runs. Results go to `evals/results/retrieval-<model>.json` (metrics, model, k, dataset size,
+timestamp) and `evals/results/retrieval-<model>-errors.csv` (one row per question: rank of the first relevant
+chunk, empty when missing, and the top-3 retrieved `course:lesson=score`) for error analysis.
 
 ## Development
 

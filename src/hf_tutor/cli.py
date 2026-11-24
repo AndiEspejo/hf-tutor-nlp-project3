@@ -37,6 +37,27 @@ def build_parser() -> argparse.ArgumentParser:
         "reads the analytics database. Set HF_TUTOR_LANGUAGE to es (default) or en.",
     )
     app.add_argument("--port", type=int, default=None, help="port for the Streamlit server (default: 8501)")
+    evaluate = commands.add_parser(
+        "eval",
+        help="run the offline evaluations",
+        description="Offline evaluations of the tutor. Results are written under evals/results/.",
+    )
+    evals = evaluate.add_subparsers(dest="eval_command", metavar="EVAL", required=True)
+    retrieval = evals.add_parser(
+        "retrieval",
+        help="retrieval quality: quiz questions as queries, hit@k / MRR@k / precision@k",
+        description="Use every question of data/quizzes.jsonl (stem only) as a query and check whether the "
+        "top-k chunks come from the quiz's course and unit. Needs no API key and a built index "
+        "(run `hf-tutor ingest` first). Writes retrieval-<model>.json and retrieval-<model>-errors.csv "
+        "under evals/results/.",
+    )
+    retrieval.add_argument("--k", type=int, default=5, help="extra cutoff to report next to 1, 3, and 5")
+    retrieval.add_argument(
+        "--embedding-model",
+        default=None,
+        help="compare another embedding model: builds a separate index under "
+        "HF_TUTOR_DATA_DIR/eval_indexes/ from the raw course data (default: the configured model and index)",
+    )
     return parser
 
 
@@ -49,6 +70,8 @@ def main(argv: list[str] | None = None) -> None:
         _chat(args.student, args.thread or uuid.uuid4().hex[:8])
     elif args.command == "app":
         _app(args.port)
+    elif args.command == "eval":
+        _eval_retrieval(args.k, args.embedding_model)
     else:
         parser.print_help()
 
@@ -88,6 +111,27 @@ def _start_chat(settings, student: str, thread: str) -> None:
         run_chat(graph, student, thread)
     finally:
         close()
+
+
+def _eval_retrieval(k: int, model: str | None) -> None:
+    from hf_tutor.corpus.embeddings import SentenceTransformerEmbedder
+    from hf_tutor.evals import retrieval
+
+    if k < 1:
+        raise SystemExit("hf-tutor: --k must be at least 1")
+    settings = load_settings(require_api_key=False)
+    try:
+        report = retrieval.run_retrieval_eval(
+            settings,
+            lambda name: SentenceTransformerEmbedder(name, show_progress=True),
+            model=model,
+            k=k,
+            results_dir=Path("evals/results"),
+        )
+    except retrieval.EvalError as exc:
+        raise SystemExit(f"hf-tutor: {exc}") from exc
+    print(retrieval.format_report(report))
+    print(f"\nWrote {report.json_path} and {report.errors_path}")
 
 
 def _app(port: int | None) -> None:

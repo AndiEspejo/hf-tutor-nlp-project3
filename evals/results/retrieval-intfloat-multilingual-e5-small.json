@@ -1,0 +1,85 @@
+{
+  "model": "intfloat/multilingual-e5-small",
+  "k": 5,
+  "ks": [
+    1,
+    3,
+    5
+  ],
+  "dataset_size": 172,
+  "timestamp": "2026-11-24T06:31:08+00:00",
+  "relevance": "Approximate: a retrieved chunk is relevant when it has the quiz's course and unit_title (quiz pages are not indexed).",
+  "metrics": {
+    "overall": {
+      "queries": 172,
+      "at_k": {
+        "1": {
+          "hit": 0.6395348837209303,
+          "mrr": 0.6395348837209303,
+          "precision": 0.6395348837209303,
+          "zero_hit_queries": 62
+        },
+        "3": {
+          "hit": 0.7674418604651163,
+          "mrr": 0.6947674418604651,
+          "precision": 0.627906976744186,
+          "zero_hit_queries": 40
+        },
+        "5": {
+          "hit": 0.8081395348837209,
+          "mrr": 0.7031976744186047,
+          "precision": 0.5930232558139535,
+          "zero_hit_queries": 33
+        }
+      }
+    },
+    "per_course": {
+      "agents-course": {
+        "queries": 39,
+        "at_k": {
+          "1": {
+            "hit": 0.8461538461538461,
+            "mrr": 0.8461538461538461,
+            "precision": 0.8461538461538461,
+            "zero_hit_queries": 6
+          },
+          "3": {
+            "hit": 0.9487179487179487,
+            "mrr": 0.8931623931623932,
+            "precision": 0.8376068376068375,
+            "zero_hit_queries": 2
+          },
+          "5": {
+            "hit": 0.9487179487179487,
+            "mrr": 0.8931623931623932,
+            "precision": 0.7948717948717948,
+            "zero_hit_queries": 2
+          }
+        }
+      },
+      "llm-course": {
+        "queries": 133,
+        "at_k": {
+          "1": {
+            "hit": 0.5789473684210527,
+            "mrr": 0.5789473684210527,
+            "precision": 0.5789473684210527,
+            "zero_hit_queries": 56
+          },
+          "3": {
+            "hit": 0.7142857142857143,
+            "mrr": 0.6365914786967419,
+            "precision": 0.5664160401002506,
+            "zero_hit_queries": 38
+          },
+          "5": {
+            "hit": 0.7669172932330827,
+            "mrr": 0.6474937343358396,
+            "precision": 0.5338345864661654,
+            "zero_hit_queries": 31
+          }
+        }
+      }
+    }
+  }
+}

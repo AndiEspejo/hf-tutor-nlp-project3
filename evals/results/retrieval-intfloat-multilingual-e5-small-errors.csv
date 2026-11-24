@@ -1,0 +1,263 @@
+quiz_id,course,unit,question,first_relevant_rank,top3
+llm-course:chapter1/7:0,llm-course,1. Transformer models,Explore the Hub and look for the `roberta-large-mnli` checkpoint. What task does it perform?,,llm-course:chapter7/4=0.8488 | llm-course:chapter12/6=0.8443 | llm-course:chapter12/6=0.8443
+llm-course:chapter1/7:1,llm-course,1. Transformer models,"What will the following code return?
+```py
+from transformers import pipeline
+
+ner = pipeline(""ner"", aggregation_strategy=""simple"")
+ner(""My name is Sylvain and I work at Hugging Face in Brooklyn."")
+```",1,llm-course:chapter1/3=0.9040 | llm-course:chapter1/3=0.8917 | llm-course:chapter7/2=0.8851
+llm-course:chapter1/7:2,llm-course,1. Transformer models,"What should replace ... in this code sample?
+```py
+from transformers import pipeline
+
+filler = pipeline(""fill-mask"", model=""bert-base-cased"")
+result = filler(""..."")
+```",2,llm-course:chapter4/2=0.9047 | llm-course:chapter1/3=0.9034 | llm-course:chapter1/9=0.8949
+llm-course:chapter1/7:3,llm-course,1. Transformer models,"Why will this code fail?
+```py
+from transformers import pipeline
+
+classifier = pipeline(""zero-shot-classification"")
+result = classifier(""This is a course about the Transformers library"")
+```",1,llm-course:chapter1/3=0.9155 | llm-course:chapter8/2=0.9091 | llm-course:chapter6/3b=0.9010
+llm-course:chapter1/7:4,llm-course,1. Transformer models,"What does ""transfer learning"" mean?",1,llm-course:chapter1/4=0.8464 | llm-course:chapter1/4=0.8334 | llm-course:chapter1/5=0.8307
+llm-course:chapter1/7:5,llm-course,1. Transformer models,True or false? A language model usually does not need labels for its pretraining.,,llm-course:chapter7/6=0.8657 | llm-course:chapter7/6=0.8628 | llm-course:chapter7/3=0.8535
+llm-course:chapter1/7:6,llm-course,1. Transformer models,"Select the sentence that best describes the terms ""model"", ""architecture"", and ""weights"".",2,llm-course:chapter2/3=0.8427 | llm-course:chapter1/4=0.8396 | llm-course:chapter1/10=0.8365
+llm-course:chapter1/7:7,llm-course,1. Transformer models,Which of these types of models would you use for completing prompts with generated text?,3,llm-course:chapter12/5=0.8724 | llm-course:chapter9/2=0.8653 | llm-course:chapter1/5=0.8606
+llm-course:chapter1/7:8,llm-course,1. Transformer models,Which of those types of models would you use for summarizing texts?,5,llm-course:chapter7/5=0.9099 | llm-course:chapter7/5=0.8807 | llm-course:chapter7/5=0.8731
+llm-course:chapter1/7:9,llm-course,1. Transformer models,Which of these types of models would you use for classifying text inputs according to certain labels?,1,llm-course:chapter1/3=0.8666 | llm-course:chapter1/5=0.8640 | llm-course:chapter7/2=0.8581
+llm-course:chapter1/7:10,llm-course,1. Transformer models,What possible source can the bias observed in a model have?,1,llm-course:chapter1/9=0.8421 | llm-course:chapter1/9=0.8388 | llm-course:chapter12/5=0.8281
+llm-course:chapter2/9:0,llm-course,2. Using 🤗 Transformers,What is the order of the language modeling pipeline?,1,llm-course:chapter2/2=0.8536 | llm-course:chapter2/2=0.8512 | llm-course:chapter7/6=0.8494
+llm-course:chapter2/9:1,llm-course,2. Using 🤗 Transformers,"How many dimensions does the tensor output by the base Transformer model have, and what are they?",1,llm-course:chapter2/2=0.8815 | llm-course:chapter8/2=0.8678 | llm-course:chapter2/5=0.8639
+llm-course:chapter2/9:2,llm-course,2. Using 🤗 Transformers,Which of the following is an example of subword tokenization?,1,llm-course:chapter2/4=0.8803 | llm-course:chapter6/4=0.8757 | llm-course:chapter2/4=0.8723
+llm-course:chapter2/9:3,llm-course,2. Using 🤗 Transformers,What is a model head?,1,llm-course:chapter2/2=0.8358 | llm-course:chapter2/2=0.8326 | llm-course:chapter2/2=0.8236
+llm-course:chapter2/9:4,llm-course,2. Using 🤗 Transformers,What is an AutoModel?,1,llm-course:chapter2/3=0.8498 | llm-course:chapter8/3=0.8423 | llm-course:chapter2/3=0.8414
+llm-course:chapter2/9:5,llm-course,2. Using 🤗 Transformers,What are the techniques to be aware of when batching sequences of different lengths together?,1,llm-course:chapter2/5=0.8770 | llm-course:chapter2/5=0.8590 | llm-course:chapter2/5=0.8566
+llm-course:chapter2/9:6,llm-course,2. Using 🤗 Transformers,What is the point of applying a SoftMax function to the logits output by a sequence classification model?,1,llm-course:chapter2/2=0.8645 | llm-course:chapter6/3=0.8591 | llm-course:chapter7/7=0.8576
+llm-course:chapter2/9:7,llm-course,2. Using 🤗 Transformers,What method is most of the tokenizer API centered around?,1,llm-course:chapter2/4=0.8574 | llm-course:chapter2/4=0.8562 | llm-course:chapter2/4=0.8528
+llm-course:chapter2/9:8,llm-course,2. Using 🤗 Transformers,"What does the `result` variable contain in this code sample?
+```py
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-cased"")
+result = tokenizer.tokenize(""Hello!"")
+```",2,llm-course:chapter6/3=0.8844 | llm-course:chapter2/4=0.8823 | llm-course:chapter2/4=0.8821
+llm-course:chapter2/9:9,llm-course,2. Using 🤗 Transformers,"Is there something wrong with the following code?
+```py
+from transformers import AutoTokenizer, AutoModel
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-cased"")
+model = AutoModel.from_pretrained(""gpt2"")
+
+encoded = tokenizer(""Hey!"", return_tensors=""pt"")
+result = model(**encoded)
+```",5,llm-course:chapter8/2=0.9049 | llm-course:chapter8/2=0.9045 | llm-course:chapter7/2=0.9026
+llm-course:chapter3/2:0,llm-course,3. Fine-tuning a pretrained model,What is the main advantage of using `Dataset.map()` with `batched=True`?,,llm-course:chapter5/3=0.9043 | llm-course:chapter5/3=0.8947 | llm-course:chapter5/4=0.8808
+llm-course:chapter3/2:1,llm-course,3. Fine-tuning a pretrained model,Why do we use dynamic padding instead of padding all sequences to the maximum length in the dataset?,,llm-course:chapter7/4=0.8897 | llm-course:chapter2/6=0.8864 | llm-course:chapter2/5=0.8852
+llm-course:chapter3/2:2,llm-course,3. Fine-tuning a pretrained model,What does the `token_type_ids` field represent in BERT tokenization?,,llm-course:chapter1/5=0.8808 | llm-course:chapter1/5=0.8747 | llm-course:chapter7/2=0.8746
+llm-course:chapter3/2:3,llm-course,3. Fine-tuning a pretrained model,"When loading a dataset with `load_dataset('glue', 'mrpc')`, what does the second argument specify?",,llm-course:chapter5/2=0.8746 | llm-course:chapter10/5=0.8678 | llm-course:chapter5/2=0.8676
+llm-course:chapter3/2:4,llm-course,3. Fine-tuning a pretrained model,What is the purpose of removing columns like 'sentence1' and 'sentence2' before training?,,llm-course:chapter7/3=0.8765 | llm-course:chapter8/4=0.8689 | llm-course:chapter7/7=0.8671
+llm-course:chapter3/3:0,llm-course,3. Fine-tuning a pretrained model,What is the purpose of the <code>processing_class</code> parameter in the Trainer?,,llm-course:chapter7/3=0.8714 | llm-course:chapter7/7=0.8703 | llm-course:chapter7/7=0.8691
+llm-course:chapter3/3:1,llm-course,3. Fine-tuning a pretrained model,Which TrainingArguments parameter controls how often evaluation occurs during training?,,llm-course:chapter7/7=0.8429 | llm-course:chapter8/4=0.8336 | llm-course:chapter8/4=0.8302
+llm-course:chapter3/3:2,llm-course,3. Fine-tuning a pretrained model,What does <code>fp16=True</code> in TrainingArguments enable?,,llm-course:chapter7/7=0.8824 | llm-course:chapter12/5=0.8727 | llm-course:chapter7/3=0.8722
+llm-course:chapter3/3:3,llm-course,3. Fine-tuning a pretrained model,What is the role of the <code>compute_metrics</code> function in the Trainer?,,llm-course:chapter7/7=0.8819 | llm-course:chapter7/7=0.8802 | llm-course:chapter7/4=0.8795
+llm-course:chapter3/3:4,llm-course,3. Fine-tuning a pretrained model,What happens when you don't provide an <code>eval_dataset</code> to the Trainer?,,llm-course:chapter8/4=0.8803 | llm-course:chapter8/4=0.8765 | llm-course:chapter7/7=0.8746
+llm-course:chapter3/3:5,llm-course,3. Fine-tuning a pretrained model,What is gradient accumulation and how do you enable it?,,llm-course:chapter7/4=0.8458 | llm-course:chapter7/6=0.8453 | llm-course:chapter7/6=0.8440
+llm-course:chapter3/4:0,llm-course,3. Fine-tuning a pretrained model,What is the main difference between Adam and AdamW optimizers?,,llm-course:chapter7/2=0.8573 | llm-course:chapter7/2=0.8338 | llm-course:chapter7/2=0.8282
+llm-course:chapter3/4:1,llm-course,3. Fine-tuning a pretrained model,"In a training loop, what is the correct order of operations?",,llm-course:chapter7/7=0.8507 | llm-course:chapter7/4=0.8498 | llm-course:chapter7/4=0.8448
+llm-course:chapter3/4:2,llm-course,3. Fine-tuning a pretrained model,What does the 🤗 Accelerate library primarily help with?,3,llm-course:chapter7/1=0.8379 | llm-course:chapter1/1=0.8345 | llm-course:chapter3/1=0.8340
+llm-course:chapter3/4:3,llm-course,3. Fine-tuning a pretrained model,Why do we move batches to the device in a training loop?,,llm-course:chapter7/7=0.8727 | llm-course:chapter7/7=0.8718 | llm-course:chapter8/4=0.8712
+llm-course:chapter3/4:4,llm-course,3. Fine-tuning a pretrained model,What does `model.eval()` do before evaluation?,,llm-course:chapter7/7=0.8704 | llm-course:chapter4/4=0.8677 | llm-course:chapter8/4=0.8670
+llm-course:chapter3/4:5,llm-course,3. Fine-tuning a pretrained model,What is the purpose of `torch.no_grad()` during evaluation?,,llm-course:chapter7/7=0.8612 | llm-course:chapter7/7=0.8561 | llm-course:chapter2/3=0.8539
+llm-course:chapter3/4:6,llm-course,3. Fine-tuning a pretrained model,What changes when you use 🤗 Accelerate in your training loop?,,llm-course:chapter7/7=0.8913 | llm-course:chapter7/1=0.8859 | llm-course:chapter7/7=0.8857
+llm-course:chapter3/5:0,llm-course,3. Fine-tuning a pretrained model,What does it typically mean when training loss decreases but validation loss starts increasing?,,llm-course:chapter12/5=0.8542 | llm-course:chapter7/6=0.8480 | llm-course:chapter7/6=0.8379
+llm-course:chapter3/5:1,llm-course,3. Fine-tuning a pretrained model,"Why do accuracy curves often show a ""steppy"" or plateau-like pattern rather than smooth increases?",,llm-course:chapter7/4=0.8610 | llm-course:chapter2/8=0.8539 | llm-course:chapter8/3=0.8534
+llm-course:chapter3/5:2,llm-course,3. Fine-tuning a pretrained model,"What is the best approach when you observe erratic, highly fluctuating learning curves?",,agents-course:bonus-unit1/fine-tuning=0.8671 | agents-course:bonus-unit1/introduction=0.8595 | llm-course:chapter7/3=0.8592
+llm-course:chapter3/5:3,llm-course,3. Fine-tuning a pretrained model,When should you consider using early stopping?,5,llm-course:chapter1/8=0.8199 | llm-course:chapter12/7=0.8171 | llm-course:chapter8/3=0.8143
+llm-course:chapter3/5:4,llm-course,3. Fine-tuning a pretrained model,What indicates that your model might be underfitting?,,llm-course:chapter8/4=0.8597 | llm-course:chapter2/2=0.8383 | llm-course:chapter7/2=0.8379
+llm-course:chapter4/6:0,llm-course,4. Sharing models and tokenizers,What are models on the Hub limited to?,1,llm-course:chapter4/1=0.8488 | llm-course:chapter4/3=0.8481 | llm-course:chapter4/1=0.8433
+llm-course:chapter4/6:1,llm-course,4. Sharing models and tokenizers,How can you manage models on the Hub?,2,llm-course:chapter2/3=0.8770 | llm-course:chapter4/3=0.8728 | llm-course:chapter4/3=0.8705
+llm-course:chapter4/6:2,llm-course,4. Sharing models and tokenizers,What can you do using the Hugging Face Hub web interface?,1,llm-course:chapter4/1=0.8951 | llm-course:chapter9/5=0.8829 | llm-course:chapter12/6=0.8800
+llm-course:chapter4/6:3,llm-course,4. Sharing models and tokenizers,What is a model card?,1,llm-course:chapter4/4=0.8725 | llm-course:chapter4/4=0.8675 | llm-course:chapter4/4=0.8579
+llm-course:chapter4/6:4,llm-course,4. Sharing models and tokenizers,"Which of these objects of the 🤗 Transformers library can be directly shared on the Hub with `push_to_hub()`?
+{#if fw === 'pt'}",1,llm-course:chapter4/3=0.9065 | llm-course:chapter4/3=0.8819 | llm-course:chapter4/3=0.8816
+llm-course:chapter4/6:5,llm-course,4. Sharing models and tokenizers,{:else},,llm-course:chapter1/1=0.8625 | agents-course:unit4/hands-on=0.8484 | llm-course:chapter10/6=0.8459
+llm-course:chapter4/6:6,llm-course,4. Sharing models and tokenizers,What is the first step when using the `push_to_hub()` method or the CLI tools?,2,llm-course:chapter7/2=0.8807 | llm-course:chapter4/3=0.8801 | llm-course:chapter4/3=0.8799
+llm-course:chapter4/6:7,llm-course,4. Sharing models and tokenizers,You're using a model and a tokenizer — how can you upload them to the Hub?,1,llm-course:chapter4/3=0.9023 | llm-course:chapter4/3=0.8953 | llm-course:chapter4/3=0.8944
+llm-course:chapter4/6:8,llm-course,4. Sharing models and tokenizers,Which git operations can you do with the `Repository` class?,1,llm-course:chapter4/3=0.8718 | llm-course:chapter4/3=0.8592 | llm-course:chapter4/3=0.8575
+llm-course:chapter5/8:0,llm-course,5. The 🤗 Datasets library,The `load_dataset()` function in 🤗 Datasets allows you to load a dataset from which of the following locations?,1,llm-course:chapter5/2=0.8865 | llm-course:chapter5/2=0.8831 | llm-course:chapter5/2=0.8791
+llm-course:chapter5/8:1,llm-course,5. The 🤗 Datasets library,"Suppose you load one of the GLUE tasks as follows:
+```py
+from datasets import load_dataset
+
+dataset = load_dataset(""glue"", ""mrpc"", split=""train"")
+```
+
+Which of the following commands will produce a random sample of 50 elements from `dataset`?",3,llm-course:chapter7/3=0.8838 | llm-course:chapter7/3=0.8787 | llm-course:chapter5/3=0.8762
+llm-course:chapter5/8:2,llm-course,5. The 🤗 Datasets library,"Suppose you have a dataset about household pets called `pets_dataset`, which has a `name` column that denotes the name of each pet. Which of the following approaches would allow you to filter the dataset for all pets whose names start with the letter ""L""?",1,llm-course:chapter5/4=0.8717 | llm-course:chapter7/6=0.8681 | llm-course:chapter7/5=0.8681
+llm-course:chapter5/8:3,llm-course,5. The 🤗 Datasets library,What is memory mapping?,1,llm-course:chapter5/4=0.8503 | llm-course:chapter5/1=0.8283 | llm-course:chapter2/8=0.8246
+llm-course:chapter5/8:4,llm-course,5. The 🤗 Datasets library,Which of the following are the main benefits of memory mapping?,1,llm-course:chapter5/4=0.8486 | llm-course:chapter2/8=0.8261 | llm-course:chapter2/8=0.8235
+llm-course:chapter5/8:5,llm-course,5. The 🤗 Datasets library,"Why does the following code fail?
+```py
+from datasets import load_dataset
+
+dataset = load_dataset(""allocine"", streaming=True, split=""train"")
+dataset[0]
+```",1,llm-course:chapter5/2=0.9013 | llm-course:chapter5/4=0.8985 | llm-course:chapter5/2=0.8961
+llm-course:chapter5/8:6,llm-course,5. The 🤗 Datasets library,Which of the following are the main benefits of creating a dataset card?,1,llm-course:chapter5/5=0.8526 | agents-course:unit4/hands-on=0.8442 | llm-course:chapter5/5=0.8437
+llm-course:chapter5/8:7,llm-course,5. The 🤗 Datasets library,What is semantic search?,1,llm-course:chapter5/6=0.8635 | llm-course:chapter5/6=0.8599 | llm-course:chapter5/6=0.8531
+llm-course:chapter5/8:8,llm-course,5. The 🤗 Datasets library,"For asymmetric semantic search, you usually have:",1,llm-course:chapter5/6=0.8480 | llm-course:chapter5/6=0.8442 | llm-course:chapter5/6=0.8342
+llm-course:chapter5/8:9,llm-course,5. The 🤗 Datasets library,"Can I use 🤗 Datasets to load data for use in other domains, like speech processing?",2,llm-course:chapter10/5=0.8807 | llm-course:chapter5/2=0.8798 | llm-course:chapter5/4=0.8789
+llm-course:chapter6/10:0,llm-course,6. The 🤗 Tokenizers library,When should you train a new tokenizer?,1,llm-course:chapter6/2=0.8819 | llm-course:chapter6/2=0.8790 | llm-course:chapter6/2=0.8764
+llm-course:chapter6/10:1,llm-course,6. The 🤗 Tokenizers library,What is the advantage of using a generator of lists of texts compared to a list of lists of texts when using `train_new_from_iterator()`?,1,llm-course:chapter6/2=0.8976 | llm-course:chapter6/2=0.8935 | llm-course:chapter7/4=0.8811
+llm-course:chapter6/10:2,llm-course,6. The 🤗 Tokenizers library,"What are the advantages of using a ""fast"" tokenizer?",1,llm-course:chapter6/3=0.8840 | llm-course:chapter6/3b=0.8790 | llm-course:chapter6/3=0.8762
+llm-course:chapter6/10:3,llm-course,6. The 🤗 Tokenizers library,How does the `token-classification` pipeline handle entities that span over several tokens?,1,llm-course:chapter6/3=0.8980 | llm-course:chapter6/3=0.8966 | llm-course:chapter6/3=0.8953
+llm-course:chapter6/10:4,llm-course,6. The 🤗 Tokenizers library,How does the `question-answering` pipeline handle long contexts?,1,llm-course:chapter6/3b=0.9144 | llm-course:chapter6/3b=0.9059 | llm-course:chapter6/3b=0.8946
+llm-course:chapter6/10:5,llm-course,6. The 🤗 Tokenizers library,What is normalization?,1,llm-course:chapter6/4=0.8258 | llm-course:chapter6/4=0.8188 | llm-course:chapter6/4=0.8172
+llm-course:chapter6/10:6,llm-course,6. The 🤗 Tokenizers library,What is pre-tokenization for a subword tokenizer?,1,llm-course:chapter6/4=0.9012 | llm-course:chapter6/4=0.8910 | llm-course:chapter6/4=0.8888
+llm-course:chapter6/10:7,llm-course,6. The 🤗 Tokenizers library,Select the sentences that apply to the BPE model of tokenization.,2,llm-course:chapter2/4=0.8766 | llm-course:chapter6/8=0.8747 | llm-course:chapter6/4=0.8735
+llm-course:chapter6/10:8,llm-course,6. The 🤗 Tokenizers library,Select the sentences that apply to the WordPiece model of tokenization.,1,llm-course:chapter6/6=0.8862 | llm-course:chapter6/6=0.8755 | llm-course:chapter6/6=0.8754
+llm-course:chapter6/10:9,llm-course,6. The 🤗 Tokenizers library,Select the sentences that apply to the Unigram model of tokenization.,1,llm-course:chapter6/7=0.8958 | llm-course:chapter6/7=0.8935 | llm-course:chapter6/7=0.8872
+llm-course:chapter7/9:0,llm-course,7. Classical NLP tasks,Which of the following tasks can be framed as a token classification problem?,1,llm-course:chapter7/2=0.8800 | llm-course:chapter1/5=0.8736 | llm-course:chapter7/2=0.8544
+llm-course:chapter7/9:1,llm-course,7. Classical NLP tasks,What part of the preprocessing for token classification differs from the other preprocessing pipelines?,2,llm-course:chapter6/3=0.8748 | llm-course:chapter7/2=0.8690 | llm-course:chapter6/3=0.8600
+llm-course:chapter7/9:2,llm-course,7. Classical NLP tasks,What problem arises when we tokenize the words in a token classification problem and want to label the tokens?,1,llm-course:chapter7/2=0.8863 | llm-course:chapter7/2=0.8831 | llm-course:chapter7/2=0.8773
+llm-course:chapter7/9:3,llm-course,7. Classical NLP tasks,"What does ""domain adaptation"" mean?",1,llm-course:chapter7/3=0.8397 | llm-course:chapter11/4=0.8284 | agents-course:unit1/observations=0.8265
+llm-course:chapter7/9:4,llm-course,7. Classical NLP tasks,What are the labels in a masked language modeling problem?,1,llm-course:chapter7/3=0.8832 | llm-course:chapter7/3=0.8801 | llm-course:chapter7/3=0.8721
+llm-course:chapter7/9:5,llm-course,7. Classical NLP tasks,Which of these tasks can be seen as a sequence-to-sequence problem?,3,llm-course:chapter2/5=0.8391 | llm-course:chapter1/6=0.8389 | llm-course:chapter7/4=0.8378
+llm-course:chapter7/9:6,llm-course,7. Classical NLP tasks,What is the proper way to preprocess the data for a sequence-to-sequence problem?,1,llm-course:chapter7/7=0.8926 | llm-course:chapter2/2=0.8663 | llm-course:chapter7/7=0.8661
+llm-course:chapter7/9:7,llm-course,7. Classical NLP tasks,Why is there a specific subclass of `Trainer` for sequence-to-sequence problems?,1,llm-course:chapter7/4=0.8996 | llm-course:chapter7/7=0.8946 | llm-course:chapter7/4=0.8855
+llm-course:chapter7/9:8,llm-course,7. Classical NLP tasks,Why is it often unnecessary to specify a loss when calling `compile()` on a Transformer model?,3,llm-course:chapter8/2=0.8865 | llm-course:chapter8/3=0.8864 | llm-course:chapter7/3=0.8854
+llm-course:chapter7/9:9,llm-course,7. Classical NLP tasks,When should you pretrain a new model?,5,llm-course:chapter4/3=0.8523 | llm-course:chapter4/5=0.8482 | llm-course:chapter4/2=0.8477
+llm-course:chapter7/9:10,llm-course,7. Classical NLP tasks,Why is it easy to pretrain a language model on lots and lots of texts?,2,llm-course:chapter1/2=0.8976 | llm-course:chapter7/4=0.8910 | llm-course:chapter7/3=0.8898
+llm-course:chapter7/9:11,llm-course,7. Classical NLP tasks,What are the main challenges when preprocessing data for a question answering task?,1,llm-course:chapter7/7=0.8678 | llm-course:chapter7/7=0.8598 | llm-course:chapter7/7=0.8541
+llm-course:chapter7/9:12,llm-course,7. Classical NLP tasks,How is post-processing usually done in question answering?,1,llm-course:chapter7/7=0.8846 | llm-course:chapter7/7=0.8606 | llm-course:chapter1/3=0.8508
+llm-course:chapter8/7:0,llm-course,8. How to ask for help,In which order should you read a Python traceback?,1,llm-course:chapter8/2=0.8527 | llm-course:chapter8/2=0.8520 | llm-course:chapter8/4=0.8433
+llm-course:chapter8/7:1,llm-course,8. How to ask for help,What is a minimal reproducible example?,1,llm-course:chapter8/5=0.8471 | llm-course:chapter8/3=0.8209 | llm-course:chapter8/5=0.8051
+llm-course:chapter8/7:2,llm-course,8. How to ask for help,"Suppose you try to run the following code, which throws an error:
+```py
+from transformers import GPT3ForSequenceClassification
+
+# ImportError: cannot import name 'GPT3ForSequenceClassification' from 'transformers' (/Users/lewtun/miniconda3/envs/huggingface/lib/python3.8/site-packages/transformers/__init__.py)
+# ---------------------------------------------------------------------------
+# ImportError                               Traceback (most recent call last)
+# /var/folders/28/k4cy5q7s2hs92xq7_h89_vgm0000gn/T/ipykernel_30848/333858878.py in <module>
+# ----> 1 from transformers import GPT3ForSequenceClassification
+
+# ImportError: cannot import name 'GPT3ForSequenceClassification' from 'transformers' (/Users/lewtun/miniconda3/envs/huggingface/lib/python3.8/site-packages/transformers/__init__.py)
+```
+
+Which of the following might be a good choice for the title of a forum topic to ask for help?",1,llm-course:chapter8/2=0.8925 | llm-course:chapter8/2=0.8915 | llm-course:chapter8/2=0.8899
+llm-course:chapter8/7:3,llm-course,8. How to ask for help,Suppose you've tried to run `trainer.train()` and are faced with a cryptic error that doesn't tell you exactly where the error is coming from. Which of the following is the first place you should look for errors in your training pipeline?,1,llm-course:chapter8/4=0.9065 | llm-course:chapter8/4=0.8963 | llm-course:chapter8/4=0.8940
+llm-course:chapter8/7:4,llm-course,8. How to ask for help,What is the best way to debug a CUDA error?,1,llm-course:chapter8/4=0.9001 | llm-course:chapter8/4=0.8907 | llm-course:chapter8/4=0.8893
+llm-course:chapter8/7:5,llm-course,8. How to ask for help,What is the best way to get an issue on GitHub fixed?,1,llm-course:chapter8/5=0.8844 | llm-course:chapter8/5=0.8837 | llm-course:chapter8/5=0.8815
+llm-course:chapter8/7:6,llm-course,8. How to ask for help,Why is overfitting to one batch usually a good debugging technique?,1,llm-course:chapter8/4=0.9120 | llm-course:chapter8/4=0.8833 | llm-course:chapter8/4=0.8781
+llm-course:chapter8/7:7,llm-course,8. How to ask for help,Why is it a good idea to include details on your compute environment with `transformers-cli env` when creating a new issue in the 🤗 Transformers repo?,1,llm-course:chapter8/5=0.9056 | llm-course:chapter8/5=0.8994 | llm-course:chapter8/5=0.8961
+llm-course:chapter9/9:0,llm-course,9. Building and sharing demos,What can you use Gradio to do?,1,llm-course:chapter9/1=0.8775 | llm-course:chapter9/8=0.8650 | llm-course:chapter9/1=0.8649
+llm-course:chapter9/9:1,llm-course,9. Building and sharing demos,Gradio ONLY works with PyTorch models,1,llm-course:chapter9/2=0.8753 | llm-course:chapter9/4=0.8650 | llm-course:chapter9/1=0.8621
+llm-course:chapter9/9:2,llm-course,9. Building and sharing demos,Where can you launch a Gradio demo from?,1,llm-course:chapter9/2=0.8640 | llm-course:chapter9/4=0.8576 | llm-course:chapter9/8=0.8560
+llm-course:chapter9/9:3,llm-course,9. Building and sharing demos,Gradio is designed primarily for NLP models,1,llm-course:chapter9/2=0.8552 | llm-course:chapter9/1=0.8506 | llm-course:chapter9/1=0.8483
+llm-course:chapter9/9:4,llm-course,9. Building and sharing demos,Which of the following features are supported by Gradio?,1,llm-course:chapter9/5=0.8586 | llm-course:chapter9/1=0.8558 | llm-course:chapter9/6=0.8508
+llm-course:chapter9/9:5,llm-course,9. Building and sharing demos,Which of the following are valid ways of loading a Hugging Face model from Hub or Spaces?,1,llm-course:chapter9/5=0.8865 | llm-course:chapter12/6=0.8812 | agents-course:unit2/smolagents/tools=0.8807
+llm-course:chapter9/9:6,llm-course,9. Building and sharing demos,Select all the steps necessary for adding state to your Gradio interface,1,llm-course:chapter9/3=0.8761 | llm-course:chapter9/6=0.8756 | llm-course:chapter9/8=0.8727
+llm-course:chapter9/9:7,llm-course,9. Building and sharing demos,Which of the following are components included in the Gradio library?,1,llm-course:chapter9/3=0.8573 | llm-course:chapter9/8=0.8519 | llm-course:chapter9/1=0.8484
+llm-course:chapter9/9:8,llm-course,9. Building and sharing demos,What does Gradio `Blocks` allow you to do?,1,llm-course:chapter9/7=0.9011 | llm-course:chapter9/7=0.8993 | llm-course:chapter9/7=0.8886
+llm-course:chapter9/9:9,llm-course,9. Building and sharing demos,You can share a public link to a `Blocks` demo and host a `Blocks` demo on Hugging Face spaces.,1,llm-course:chapter9/4=0.8906 | llm-course:chapter9/4=0.8578 | llm-course:chapter9/4=0.8548
+llm-course:chapter10/7:0,llm-course,10. Curate high-quality datasets,What can you use Argilla for?,1,llm-course:chapter10/6=0.8717 | llm-course:chapter10/6=0.8668 | llm-course:chapter10/2=0.8651
+llm-course:chapter10/7:1,llm-course,10. Curate high-quality datasets,Argilla ONLY works in the Hugging Face Spaces and with Hugging Face Datasets.,1,llm-course:chapter10/2=0.8617 | llm-course:chapter10/6=0.8604 | llm-course:chapter10/4=0.8524
+llm-course:chapter10/7:2,llm-course,10. Curate high-quality datasets,You need a Hugging Face token to connect the Python SDK to your Argilla server.,1,llm-course:chapter10/2=0.9137 | llm-course:chapter10/5=0.8796 | llm-course:chapter2/8=0.8715
+llm-course:chapter10/7:3,llm-course,10. Curate high-quality datasets,What are **fields** in Argilla? How many fields can you use?,1,llm-course:chapter10/6=0.8657 | llm-course:chapter10/3=0.8609 | llm-course:chapter10/4=0.8574
+llm-course:chapter10/7:4,llm-course,10. Curate high-quality datasets,What's the best type of question for a token classification task?,4,llm-course:chapter7/2=0.8758 | llm-course:chapter1/5=0.8640 | llm-course:chapter7/7=0.8609
+llm-course:chapter10/7:5,llm-course,10. Curate high-quality datasets,"What is the purpose of the ""Save as draft"" button?",,agents-course:unit2/langgraph/when_to_use_langgraph=0.8343 | llm-course:chapter9/4=0.8341 | llm-course:chapter12/6=0.8312
+llm-course:chapter10/7:6,llm-course,10. Curate high-quality datasets,"Argilla does not offer suggested labels automatically, you need to provide that data yourself.",1,llm-course:chapter10/4=0.8514 | llm-course:chapter10/3=0.8433 | llm-course:chapter10/3=0.8422
+llm-course:chapter10/7:7,llm-course,10. Curate high-quality datasets,Select all the necessary steps to export an Argilla dataset in full to the Hub:,1,llm-course:chapter10/5=0.8844 | llm-course:chapter10/6=0.8813 | llm-course:chapter10/5=0.8748
+llm-course:chapter11/3:0,llm-course,11. Fine-tune Large Language Models,What parameters control the training duration in SFT?,1,llm-course:chapter11/1=0.8670 | llm-course:chapter11/1=0.8307 | llm-course:chapter11/4=0.8300
+llm-course:chapter11/3:1,llm-course,11. Fine-tune Large Language Models,Which pattern in the loss curves indicates potential overfitting?,2,llm-course:chapter12/5=0.8263 | llm-course:chapter11/4=0.8219 | llm-course:chapter8/4=0.8115
+llm-course:chapter11/3:2,llm-course,11. Fine-tune Large Language Models,What is gradient_accumulation_steps used for?,,llm-course:chapter7/6=0.8520 | llm-course:chapter7/6=0.8408 | agents-course:unit2/smolagents/vision_agents=0.8362
+llm-course:chapter11/3:3,llm-course,11. Fine-tune Large Language Models,What should you monitor during SFT training?,1,llm-course:chapter11/1=0.8736 | llm-course:chapter11/1=0.8403 | llm-course:chapter11/4=0.8347
+llm-course:chapter11/3:4,llm-course,11. Fine-tune Large Language Models,What indicates healthy convergence during training?,,llm-course:chapter12/5=0.8257 | llm-course:chapter7/2=0.8225 | llm-course:chapter7/7=0.8201
+llm-course:chapter11/5:0,llm-course,11. Fine-tune Large Language Models,What are the main advantages of using automatic benchmarks for model evaluation?,3,agents-course:bonus-unit2/what-is-agent-observability-and-evaluation=0.8306 | agents-course:unit4/what-is-gaia=0.8294 | llm-course:chapter11/1=0.8226
+llm-course:chapter11/5:1,llm-course,11. Fine-tune Large Language Models,Which benchmark specifically tests knowledge across 57 different subjects?,,agents-course:unit4/hands-on=0.8135 | agents-course:unit4/introduction=0.8107 | llm-course:chapter6/4=0.8062
+llm-course:chapter11/5:2,llm-course,11. Fine-tune Large Language Models,What is LLM-as-Judge?,,agents-course:bonus-unit2/monitoring-and-evaluating-agents-notebook=0.8592 | agents-course:unit1/what-are-llms=0.8209 | agents-course:bonus-unit3/introduction=0.8184
+llm-course:chapter11/5:3,llm-course,11. Fine-tune Large Language Models,What should be included in a comprehensive evaluation strategy?,1,llm-course:chapter11/1=0.8296 | agents-course:bonus-unit2/introduction=0.8143 | agents-course:bonus-unit2/monitoring-and-evaluating-agents-notebook=0.8081
+llm-course:chapter11/5:4,llm-course,11. Fine-tune Large Language Models,What is a limitation of automatic benchmarks?,,agents-course:bonus-unit3/from-llm-to-agents=0.8184 | agents-course:unit4/introduction=0.8146 | agents-course:unit4/what-is-gaia=0.8145
+llm-course:chapter11/5:5,llm-course,11. Fine-tune Large Language Models,What is the purpose of creating custom evaluation datasets?,5,agents-course:bonus-unit2/what-is-agent-observability-and-evaluation=0.8485 | agents-course:bonus-unit2/monitoring-and-evaluating-agents-notebook=0.8375 | llm-course:chapter7/6=0.8364
+llm-course:chapter12/2:0,llm-course,12. Build Reasoning Models,What are the key components of Reinforcement Learning?,1,llm-course:chapter12/1=0.8753 | llm-course:chapter12/1=0.8542 | llm-course:chapter12/1=0.8504
+llm-course:chapter12/2:1,llm-course,12. Build Reasoning Models,What is the main advantage of RLHF for training language models?,,llm-course:chapter1/6=0.8510 | agents-course:bonus-unit1/fine-tuning=0.8507 | llm-course:chapter1/1=0.8422
+llm-course:chapter12/2:2,llm-course,12. Build Reasoning Models,"In the context of RL for LLMs, what represents an ""action""?",5,agents-course:unit1/actions=0.8647 | agents-course:unit1/what-are-agents=0.8421 | agents-course:unit1/actions=0.8382
+llm-course:chapter12/2:3,llm-course,12. Build Reasoning Models,What is the role of the reward in RL training of language models?,3,agents-course:bonus-unit1/fine-tuning=0.8508 | llm-course:chapter7/6=0.8499 | llm-course:chapter12/5=0.8495
+llm-course:chapter12/2:4,llm-course,12. Build Reasoning Models,What is a reward in the context of RL for LLMs?,1,llm-course:chapter12/1=0.8507 | llm-course:chapter12/1=0.8406 | llm-course:chapter12/4=0.8343
+llm-course:chapter12/3:0,llm-course,12. Build Reasoning Models,What is the main innovation of the DeepSeek R1 paper?,1,llm-course:chapter12/1=0.8716 | llm-course:chapter12/3b=0.8202 | llm-course:chapter12/4=0.8178
+llm-course:chapter12/3:1,llm-course,12. Build Reasoning Models,What are the four phases of the DeepSeek R1 training process?,1,llm-course:chapter12/1=0.8644 | llm-course:chapter12/1=0.8511 | llm-course:chapter3/1=0.8449
+llm-course:chapter12/3:2,llm-course,12. Build Reasoning Models,What is the 'Aha Moment' phenomenon in R1-Zero's training?,3,llm-course:chapter7/2=0.8255 | llm-course:chapter7/2=0.8216 | llm-course:chapter12/5=0.8193
+llm-course:chapter12/3:3,llm-course,12. Build Reasoning Models,How does GRPO's group formation work?,1,llm-course:chapter12/3b=0.8646 | llm-course:chapter12/3b=0.8642 | llm-course:chapter12/3b=0.8624
+llm-course:chapter12/3:4,llm-course,12. Build Reasoning Models,What is the key difference between DeepSeek-R1-Zero and DeepSeek-R1?,1,llm-course:chapter12/1=0.8534 | llm-course:chapter12/1=0.8348 | llm-course:chapter12/3b=0.8331
+agents-course:unit1/quiz1:0,agents-course,Unit 1. Introduction to Agents,"What is an Agent?
+Which of the following best describes an AI Agent?",1,agents-course:unit1/what-are-agents=0.8911 | agents-course:unit1/what-are-agents=0.8806 | agents-course:unit1/what-are-agents=0.8803
+agents-course:unit1/quiz1:1,agents-course,Unit 1. Introduction to Agents,"What is the Role of Planning in an Agent?
+Why does an Agent need to plan before taking an action?",1,agents-course:unit1/what-are-agents=0.8885 | agents-course:unit1/thoughts=0.8874 | agents-course:unit1/what-are-agents=0.8872
+agents-course:unit1/quiz1:2,agents-course,Unit 1. Introduction to Agents,"How Do Tools Enhance an Agent's Capabilities?
+Why are tools essential for an Agent?",1,agents-course:unit1/tools=0.9091 | agents-course:unit1/tools=0.8911 | agents-course:unit0/introduction=0.8900
+agents-course:unit1/quiz1:3,agents-course,Unit 1. Introduction to Agents,"How Do Actions Differ from Tools?
+What is the key difference between Actions and Tools?",2,agents-course:unit2/smolagents/tools=0.8931 | agents-course:unit1/tools=0.8888 | agents-course:unit1/tools=0.8846
+agents-course:unit1/quiz1:4,agents-course,Unit 1. Introduction to Agents,"What Role Do Large Language Models (LLMs) Play in Agents?
+How do LLMs contribute to an Agent’s functionality?",1,agents-course:unit1/what-are-agents=0.8982 | agents-course:unit1/what-are-llms=0.8947 | agents-course:unit2/llama-index/agents=0.8895
+agents-course:unit1/quiz1:5,agents-course,Unit 1. Introduction to Agents,"Which of the Following Best Demonstrates an AI Agent?
+Which real-world example best illustrates an AI Agent at work?",1,agents-course:unit1/agent-steps-and-structure=0.8717 | agents-course:unit2/smolagents/vision_agents=0.8688 | agents-course:unit3/agentic-rag/agent=0.8648
+agents-course:unit1/quiz2:0,agents-course,Unit 1. Introduction to Agents,Which of the following best describes an AI tool?,1,agents-course:unit1/tools=0.8949 | agents-course:unit1/tools=0.8908 | agents-course:unit1/tools=0.8829
+agents-course:unit1/quiz2:1,agents-course,Unit 1. Introduction to Agents,"How do AI agents use tools as a form of ""acting"" in an environment?",1,agents-course:unit1/actions=0.9080 | agents-course:unit1/what-are-agents=0.9043 | agents-course:unit1/agent-steps-and-structure=0.9014
+agents-course:unit1/quiz2:2,agents-course,Unit 1. Introduction to Agents,What is a Large Language Model (LLM)?,2,llm-course:chapter1/6=0.8965 | agents-course:unit1/what-are-llms=0.8843 | agents-course:unit1/what-are-llms=0.8827
+agents-course:unit1/quiz2:3,agents-course,Unit 1. Introduction to Agents,Which of the following best describes the role of special tokens in LLMs?,1,agents-course:unit1/messages-and-special-tokens=0.8810 | agents-course:unit1/what-are-llms=0.8679 | agents-course:unit1/messages-and-special-tokens=0.8639
+agents-course:unit1/quiz2:4,agents-course,Unit 1. Introduction to Agents,How do AI chat models process user messages internally?,1,agents-course:unit1/messages-and-special-tokens=0.8832 | agents-course:unit1/what-are-agents=0.8808 | agents-course:unit1/messages-and-special-tokens=0.8784
+agents-course:unit2/smolagents/quiz1:0,agents-course,Unit 2.1 The smolagents framework,"What is one of the primary advantages of choosing `smolagents` over other frameworks?
+Which statement best captures a core strength of the `smolagents` approach?",1,agents-course:unit2/smolagents/why_use_smolagents=0.9021 | agents-course:unit2/smolagents/why_use_smolagents=0.8951 | agents-course:unit2/smolagents/introduction=0.8796
+agents-course:unit2/smolagents/quiz1:1,agents-course,Unit 2.1 The smolagents framework,"In which scenario would you likely benefit most from using smolagents?
+Which situation aligns well with what smolagents does best?",1,agents-course:unit2/smolagents/why_use_smolagents=0.8899 | agents-course:unit2/smolagents/why_use_smolagents=0.8805 | agents-course:unit2/smolagents/why_use_smolagents=0.8707
+agents-course:unit2/smolagents/quiz1:2,agents-course,Unit 2.1 The smolagents framework,"smolagents offers flexibility in model integration. Which statement best reflects its approach?
+Choose the most accurate description of how smolagents interoperates with LLMs.",1,agents-course:unit2/smolagents/why_use_smolagents=0.8969 | agents-course:unit2/smolagents/why_use_smolagents=0.8698 | agents-course:unit2/smolagents/why_use_smolagents=0.8689
+agents-course:unit2/smolagents/quiz1:3,agents-course,Unit 2.1 The smolagents framework,"How does smolagents handle the debate between code-based actions and JSON-based actions?
+Which statement correctly characterizes smolagents' philosophy about action formats?",1,agents-course:unit2/smolagents/why_use_smolagents=0.9061 | agents-course:unit1/actions=0.8811 | agents-course:unit2/smolagents/tool_calling_agents=0.8714
+agents-course:unit2/smolagents/quiz1:4,agents-course,Unit 2.1 The smolagents framework,"How does smolagents integrate with the Hugging Face Hub for added benefits?
+Which statement accurately describes one of the core advantages of Hub integration?",1,agents-course:unit2/smolagents/why_use_smolagents=0.9021 | agents-course:unit2/smolagents/why_use_smolagents=0.8908 | agents-course:unit2/smolagents/why_use_smolagents=0.8848
+agents-course:unit2/smolagents/quiz2:0,agents-course,Unit 2.1 The smolagents framework,"What is the key difference between creating a tool with the `@tool` decorator versus creating a subclass of `Tool` in smolagents?
+Which statement best describes the distinction between these two approaches for defining tools?",1,agents-course:unit2/smolagents/tools=0.9264 | agents-course:unit2/smolagents/tools=0.9191 | agents-course:unit2/smolagents/tools=0.8855
+agents-course:unit2/smolagents/quiz2:1,agents-course,Unit 2.1 The smolagents framework,"How does a CodeAgent handle multi-step tasks using the ReAct (Reason + Act) approach?
+Which statement correctly describes how the CodeAgent executes a series of steps to solve a task?",2,agents-course:unit1/thoughts=0.8898 | agents-course:unit2/smolagents/code_agents=0.8893 | agents-course:unit2/smolagents/vision_agents=0.8850
+agents-course:unit2/smolagents/quiz2:2,agents-course,Unit 2.1 The smolagents framework,"Which of the following is a primary advantage of sharing a tool on the Hugging Face Hub?
+Select the best reason why a developer might upload and share their custom tool.",1,agents-course:unit2/smolagents/tools=0.8953 | agents-course:unit2/smolagents/tools=0.8753 | llm-course:chapter4/1=0.8720
+agents-course:unit2/smolagents/quiz2:3,agents-course,Unit 2.1 The smolagents framework,"ToolCallingAgent differs from CodeAgent in how it executes actions. Which statement is correct?
+Choose the option that accurately describes how ToolCallingAgent works.",1,agents-course:unit2/smolagents/tool_calling_agents=0.8867 | agents-course:unit2/smolagents/tool_calling_agents=0.8829 | agents-course:unit2/smolagents/tool_calling_agents=0.8781
+agents-course:unit2/smolagents/quiz2:4,agents-course,Unit 2.1 The smolagents framework,"What is included in the smolagents default toolbox, and why might you use it?
+Which statement best captures the purpose and contents of the default toolbox in smolagents?",1,agents-course:unit2/smolagents/introduction=0.8871 | agents-course:unit2/smolagents/introduction=0.8844 | agents-course:unit2/smolagents/tools=0.8827
+agents-course:unit2/llama-index/quiz1:0,agents-course,Unit 2.2 The LlamaIndex framework,"What is a QueryEngine?
+Which of the following best describes a QueryEngine component?",1,agents-course:unit2/llama-index/components=0.8927 | agents-course:unit2/llama-index/components=0.8774 | agents-course:unit2/llama-index/components=0.8726
+agents-course:unit2/llama-index/quiz1:1,agents-course,Unit 2.2 The LlamaIndex framework,"What is the Purpose of FunctionTools?
+Why are FunctionTools important for an Agent?",3,agents-course:unit1/tools=0.8862 | agents-course:bonus-unit1/what-is-function-calling=0.8837 | agents-course:unit2/llama-index/tools=0.8812
+agents-course:unit2/llama-index/quiz1:2,agents-course,Unit 2.2 The LlamaIndex framework,"What are Toolspecs in LlamaIndex?
+What is the main purpose of Toolspecs?",1,agents-course:unit2/llama-index/tools=0.8911 | agents-course:unit2/llama-index/tools=0.8900 | agents-course:unit2/llama-index/tools=0.8845
+agents-course:unit2/llama-index/quiz1:3,agents-course,Unit 2.2 The LlamaIndex framework,"What is Required to create a tool?
+What information must be included when creating a tool?",,agents-course:unit1/tools=0.8882 | agents-course:unit1/tools=0.8742 | agents-course:unit1/tools=0.8711
+agents-course:unit2/llama-index/quiz2:0,agents-course,Unit 2.2 The LlamaIndex framework,What is the purpose of AgentWorkflow in LlamaIndex?,1,agents-course:unit2/llama-index/workflows=0.9159 | agents-course:unit2/llama-index/workflows=0.9139 | agents-course:unit2/llama-index/introduction=0.9082
+agents-course:unit2/llama-index/quiz2:1,agents-course,Unit 2.2 The LlamaIndex framework,What object is used for keeping track of the state of the workflow?,1,agents-course:unit2/llama-index/workflows=0.8399 | agents-course:unit2/llama-index/workflows=0.8368 | agents-course:unit2/llama-index/workflows=0.8314
+agents-course:unit2/llama-index/quiz2:2,agents-course,Unit 2.2 The LlamaIndex framework,Which method should be used if you want an agent to remember previous interactions?,1,agents-course:unit2/llama-index/agents=0.8630 | agents-course:unit3/agentic-rag/introduction=0.8608 | agents-course:unit2/smolagents/retrieval_agents=0.8570
+agents-course:unit2/llama-index/quiz2:3,agents-course,Unit 2.2 The LlamaIndex framework,What is a key feature of Agentic RAG?,,agents-course:unit2/smolagents/retrieval_agents=0.8829 | agents-course:unit3/agentic-rag/agentic-rag=0.8655 | agents-course:unit3/agentic-rag/agentic-rag=0.8653
+agents-course:unit2/langgraph/quiz1:0,agents-course,Unit 2.3 The LangGraph framework,"What is the primary purpose of LangGraph?
+Which statement best describes what LangGraph is designed for?",1,agents-course:unit2/langgraph/when_to_use_langgraph=0.8790 | agents-course:unit2/langgraph/when_to_use_langgraph=0.8786 | agents-course:unit2/langgraph/when_to_use_langgraph=0.8751
+agents-course:unit2/langgraph/quiz1:1,agents-course,Unit 2.3 The LangGraph framework,"In the context of the ""Control vs Freedom"" trade-off, where does LangGraph stand?
+Which statement best characterizes LangGraph's approach to agent design?",1,agents-course:unit2/langgraph/when_to_use_langgraph=0.8934 | agents-course:unit2/langgraph/when_to_use_langgraph=0.8687 | agents-course:unit2/langgraph/when_to_use_langgraph=0.8417
+agents-course:unit2/langgraph/quiz1:2,agents-course,Unit 2.3 The LangGraph framework,"What role does State play in LangGraph?
+Choose the most accurate description of State in LangGraph.",1,agents-course:unit2/langgraph/building_blocks=0.9004 | agents-course:unit2/langgraph/document_analysis_agent=0.8801 | agents-course:unit2/langgraph/first_graph=0.8738
+agents-course:unit2/langgraph/quiz1:3,agents-course,Unit 2.3 The LangGraph framework,"What is a Conditional Edge in LangGraph?
+Select the most accurate description.",1,agents-course:unit2/langgraph/first_graph=0.8697 | agents-course:unit2/langgraph/building_blocks=0.8676 | agents-course:unit2/langgraph/first_graph=0.8644
+agents-course:unit2/langgraph/quiz1:4,agents-course,Unit 2.3 The LangGraph framework,"How does LangGraph help address the hallucination problem in LLMs?
+Choose the best answer.",1,agents-course:unit2/langgraph/when_to_use_langgraph=0.8767 | agents-course:unit2/langgraph/first_graph=0.8758 | agents-course:unit2/langgraph/first_graph=0.8744
+agents-course:bonus-unit2/quiz:0,agents-course,Bonus Unit 2. Agent Observability and Evaluation,"What does observability in AI agents primarily refer to?
+Which statement accurately describes the purpose of observability for AI agents?",1,agents-course:bonus-unit2/what-is-agent-observability-and-evaluation=0.9136 | agents-course:bonus-unit2/monitoring-and-evaluating-agents-notebook=0.8925 | agents-course:bonus-unit2/what-is-agent-observability-and-evaluation=0.8916
+agents-course:bonus-unit2/quiz:1,agents-course,Bonus Unit 2. Agent Observability and Evaluation,"Which of the following is NOT a common metric monitored in agent observability?
+Select the metric that does not typically fall under the observability umbrella.",1,agents-course:bonus-unit2/monitoring-and-evaluating-agents-notebook=0.8660 | agents-course:bonus-unit2/what-is-agent-observability-and-evaluation=0.8580 | agents-course:bonus-unit2/monitoring-and-evaluating-agents-notebook=0.8579
+agents-course:bonus-unit2/quiz:2,agents-course,Bonus Unit 2. Agent Observability and Evaluation,"What best describes offline evaluation of an AI agent?
+Determine the statement that correctly captures the essence of offline evaluation.",1,agents-course:bonus-unit2/what-is-agent-observability-and-evaluation=0.9092 | agents-course:bonus-unit2/what-is-agent-observability-and-evaluation=0.9018 | agents-course:bonus-unit2/what-is-agent-observability-and-evaluation=0.8973
+agents-course:bonus-unit2/quiz:3,agents-course,Bonus Unit 2. Agent Observability and Evaluation,"Which advantage does online evaluation of agents offer?
+Pick the statement that best reflects the benefit of online evaluation.",1,agents-course:bonus-unit2/what-is-agent-observability-and-evaluation=0.9079 | agents-course:bonus-unit2/monitoring-and-evaluating-agents-notebook=0.8791 | agents-course:bonus-unit2/what-is-agent-observability-and-evaluation=0.8749
+agents-course:bonus-unit2/quiz:4,agents-course,Bonus Unit 2. Agent Observability and Evaluation,"What role does OpenTelemetry play in AI agent observability and evaluation?
+Which statement best describes the role of OpenTelemetry in monitoring AI agents?",1,agents-course:bonus-unit2/introduction=0.9053 | agents-course:bonus-unit2/monitoring-and-evaluating-agents-notebook=0.8898 | agents-course:bonus-unit2/monitoring-and-evaluating-agents-notebook=0.8882
