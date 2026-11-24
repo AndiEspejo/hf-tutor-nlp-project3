@@ -1,0 +1,37 @@
+[project]
+name = "hf-tutor"
+version = "0.1.0"
+description = "Multi-agent RAG tutor (LangGraph) over the Hugging Face Agents and NLP/LLM courses"
+authors = [
+    { name = "Andres", email = "jefferson.espejo@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+hf-tutor = "hf_tutor:main"
+
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: calls external services (OpenRouter, network); skipped unless selected with -m live"]
+addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = [".agents", ".claude"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
