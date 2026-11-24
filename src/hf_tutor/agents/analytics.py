@@ -96,19 +96,22 @@ class AnalyticsStore:
         )
         return [dict(row) for row in rows]
 
-    def confusion_by_topic(self, limit: int = 10) -> list[dict[str, Any]]:
+    def confusion_by_topic(self, limit: int = 10, student_id: str | None = None) -> list[dict[str, Any]]:
+        clause, params = _student_clause(student_id)
         rows = self._rows(
             f"SELECT {_TOPIC} AS topic, count(*) AS confusions FROM events "
-            f"WHERE confusion = 1 AND {_HAS_TOPIC} GROUP BY {_TOPIC} "
+            f"WHERE confusion = 1 AND {_HAS_TOPIC}{clause} GROUP BY {_TOPIC} "
             "ORDER BY confusions DESC, topic LIMIT ?",
-            (limit,),
+            (*params, limit),
         )
         return [dict(row) for row in rows]
 
-    def exam_accuracy_by_topic(self) -> list[dict[str, Any]]:
+    def exam_accuracy_by_topic(self, student_id: str | None = None) -> list[dict[str, Any]]:
+        clause, params = _student_clause(student_id)
         rows = self._rows(
             f"SELECT {_TOPIC} AS topic, count(*) AS attempts, sum(exam_correct) AS correct FROM events "
-            f"WHERE exam_correct IS NOT NULL AND {_HAS_TOPIC} GROUP BY {_TOPIC} ORDER BY topic"
+            f"WHERE exam_correct IS NOT NULL AND {_HAS_TOPIC}{clause} GROUP BY {_TOPIC} ORDER BY topic",
+            params,
         )
         return [
             {
@@ -119,6 +122,16 @@ class AnalyticsStore:
             }
             for row in rows
         ]
+
+    def recent_misconceptions(self, student_id: str | None = None, limit: int = 10) -> list[dict[str, Any]]:
+        clause, params = _student_clause(student_id)
+        rows = self._rows(
+            "SELECT ts, student_id, topic, misconception FROM events "
+            f"WHERE misconception IS NOT NULL AND trim(misconception) != ''{clause} "
+            "ORDER BY id DESC LIMIT ?",
+            (*params, limit),
+        )
+        return [dict(row) for row in rows]
 
     def recommendations(self, student_id: str | None = None) -> list[dict[str, Any]]:
         return [
@@ -141,3 +154,7 @@ def _event(row: sqlite3.Row) -> dict[str, Any]:
         event["exam_correct"] = bool(event["exam_correct"])
     event["recommended"] = json.loads(event["recommended"])
     return event
+
+
+def _student_clause(student_id: str | None) -> tuple[str, tuple]:
+    return (" AND student_id = ?", (student_id,)) if student_id is not None else ("", ())

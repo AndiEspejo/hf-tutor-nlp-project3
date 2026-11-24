@@ -26,6 +26,7 @@ def test_load_settings_applies_defaults(monkeypatch) -> None:
         "HF_TUTOR_JUDGE_MODEL",
         "HF_TUTOR_EMBEDDING_MODEL",
         "HF_TUTOR_DATA_DIR",
+        "HF_TUTOR_LANGUAGE",
     ):
         monkeypatch.delenv(name, raising=False)
 
@@ -38,6 +39,7 @@ def test_load_settings_applies_defaults(monkeypatch) -> None:
         embedding_model=Settings.embedding_model,
         data_dir=Path("data"),
     )
+    assert settings.language == "es"
     assert settings.openrouter_base_url == "https://openrouter.ai/api/v1"
 
 
@@ -54,3 +56,24 @@ def test_load_settings_allows_missing_key_when_not_required(monkeypatch) -> None
     settings = load_settings(env_file=None, require_api_key=False)
 
     assert settings.openrouter_api_key == ""
+
+
+def test_language_can_be_overridden_with_the_environment(monkeypatch) -> None:
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-test")
+    monkeypatch.setenv("HF_TUTOR_LANGUAGE", " EN ")
+
+    assert load_settings(env_file=None).language == "en"
+
+
+def test_unsupported_language_is_a_config_error(monkeypatch) -> None:
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-test")
+    monkeypatch.setenv("HF_TUTOR_LANGUAGE", "fr")
+
+    with pytest.raises(ConfigError, match="HF_TUTOR_LANGUAGE must be one of: es, en; got 'fr'"):
+        load_settings(env_file=None)
+
+
+def test_analytics_db_lives_next_to_the_checkpoints(tmp_path: Path) -> None:
+    settings = Settings(openrouter_api_key="k", data_dir=tmp_path)
+
+    assert settings.analytics_db == tmp_path / "analytics.sqlite"

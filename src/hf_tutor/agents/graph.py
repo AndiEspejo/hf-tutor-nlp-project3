@@ -12,6 +12,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 
 from hf_tutor.agents.analytics import AnalyticsStore
+from hf_tutor.agents.i18n import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, text
 from hf_tutor.agents.interfaces import Deps, TutorContext
 from hf_tutor.agents.quizzes import QuizBank
 from hf_tutor.agents.rules import decide_route, format_question, grade_answer, letter, parse_letters
@@ -21,9 +22,7 @@ logger = logging.getLogger(__name__)
 
 SPECIALISTS = ("tutor", "exam_ask", "exam_grade", "recommend", "off_topic")
 RECENT_MESSAGES = 6
-NO_QUESTIONS = "There are no exam questions available yet; run `hf-tutor ingest` first."
-NO_MATERIAL = "I couldn't find earlier material for this topic; let's keep going with the current lesson."
-SKIPPED = "Okay, skipping this question."
+SKIP_WORDS = ("skip", "/skip", "saltar", "/saltar")
 
 
 class TutorState(TypedDict, total=False):
@@ -46,7 +45,11 @@ def build_graph(
     quizzes: QuizBank,
     store: AnalyticsStore,
     checkpointer: BaseCheckpointSaver | None = None,
+    language: str = DEFAULT_LANGUAGE,
 ):
+    if language not in SUPPORTED_LANGUAGES:
+        raise ValueError(f"unsupported language {language!r}; use one of: {', '.join(SUPPORTED_LANGUAGES)}")
+
     def supervisor(state: TutorState) -> dict[str, Any]:
         reset = {"exam_result": None, "recommended": []}
         exam = state.get("exam")
@@ -80,10 +83,10 @@ def build_graph(
         asked = state.get("asked_quiz_ids", [])
         quiz = quizzes.pick(state.get("topic_position"), set(asked))
         if quiz is None:
-            return {"messages": [AIMessage(content=NO_QUESTIONS)], "exam": None}
+            return {"messages": [AIMessage(content=text(language, "no_questions"))], "exam": None}
         exam = quizzes.to_exam(quiz, state.get("topic") or quiz.unit_title)
         return {
-            "messages": [AIMessage(content=format_question(exam))],
+            "messages": [AIMessage(content=format_question(exam, language))],
             "exam": exam,
             "topic": exam["topic"],
             "topic_position": quiz.curriculum_position,
@@ -92,24 +95,21 @@ def build_graph(
 
     def exam_grade(state: TutorState) -> dict[str, Any]:
         exam = state["exam"]
-        text = _last_student_text(state)
-        if text.strip().lower() in ("skip", "/skip"):
-            return {"messages": [AIMessage(content=SKIPPED)], "exam": None}
+        answer = _last_student_text(state)
+        if answer.strip().lower() in SKIP_WORDS:
+            return {"messages": [AIMessage(content=text(language, "skipped"))], "exam": None}
 
         n_choices = len(exam["choices"])
-        selected = parse_letters(text, n_choices)
+        selected = parse_letters(answer, n_choices)
         if selected is None:
             choices = [choice["text"] for choice in exam["choices"]]
-            mapped = deps.mapper.map(exam["question"], choices, text)
+            mapped = deps.mapper.map(exam["question"], choices, answer)
             selected = sorted({i for i in mapped if 0 <= i < n_choices})
         if not selected:
-            hint = (
-                "I couldn't tell which option you chose. "
-                f'Reply with a letter (A-{letter(n_choices - 1)}), or say "skip" to leave this question.'
-            )
+            hint = text(language, "unclear", last=letter(n_choices - 1))
             return {"messages": [AIMessage(content=hint)]}
 
-        correct, feedback = grade_answer(exam, selected)
+        correct, feedback = grade_answer(exam, selected, language)
         return {
             "messages": [AIMessage(content=feedback)],
             "exam": None,
@@ -121,7 +121,7 @@ def build_graph(
         topic = state.get("topic") or _last_student_text(state)
         hits = index.search_lessons(topic, k=3, before_position=state.get("topic_position"))
         if not hits:
-            return {"messages": [AIMessage(content=NO_MATERIAL)], "struggle": 0}
+            return {"messages": [AIMessage(content=text(language, "no_material"))], "struggle": 0}
         lessons = [
             {"title": h.chunk.section_title, "unit": h.chunk.unit_title, "url": h.chunk.url} for h in hits
         ]
@@ -134,7 +134,12 @@ def build_graph(
         }
 
     def off_topic(state: TutorState) -> dict[str, Any]:
-        return {"messages": [AIMessage(content=deps.writer.redirect(state["messages"][-RECENT_MESSAGES:]))]}
+        try:
+            reply = deps.writer.redirect(state["messages"][-RECENT_MESSAGES:])
+        except Exception as exc:  # a failing LLM must not leave the student without an answer
+            logger.warning("off-topic redirect failed: %s", exc)
+            reply = ""
+        return {"messages": [AIMessage(content=reply.strip() or text(language, "off_topic_fallback"))]}
 
     def analyst(state: TutorState, config: RunnableConfig) -> dict[str, Any]:
         record = None

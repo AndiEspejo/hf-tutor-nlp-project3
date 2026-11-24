@@ -138,3 +138,77 @@ def test_recommendations_flattens_given_lessons_newest_last(tmp_path: Path) -> N
         {"ts": "2026-11-24T10:00:03+00:00", "student_id": "luis", "topic": "rag", "title": "C", "url": "u3"},
     ]
     assert [r["title"] for r in store.recommendations("luis")] == ["C"]
+
+
+def seeded_store(tmp_path: Path) -> AnalyticsStore:
+    store = make_store(tmp_path / "s.sqlite")
+    store.record(student_id="ana", thread_id="t", route="tutor", topic="Attention", confusion=True)
+    store.record(
+        student_id="ben",
+        thread_id="t",
+        route="tutor",
+        topic="attention",
+        confusion=True,
+        misconception="attention is a database lookup",
+    )
+    store.record(
+        student_id="ana",
+        thread_id="t",
+        route="exam_grade",
+        topic="attention",
+        exam_quiz_id="q",
+        exam_correct=False,
+    )
+    store.record(
+        student_id="ben",
+        thread_id="t",
+        route="exam_grade",
+        topic="attention",
+        exam_quiz_id="q",
+        exam_correct=True,
+    )
+    store.record(
+        student_id="ana", thread_id="t", route="tutor", topic="tools", misconception="tools run themselves"
+    )
+    store.record(student_id="ana", thread_id="t", route="tutor", topic="tools", misconception="  ")
+    return store
+
+
+def test_confusion_by_topic_can_be_filtered_by_student(tmp_path: Path) -> None:
+    store = seeded_store(tmp_path)
+
+    assert store.confusion_by_topic() == [{"topic": "attention", "confusions": 2}]
+    assert store.confusion_by_topic(student_id="ben") == [{"topic": "attention", "confusions": 1}]
+    assert store.confusion_by_topic(student_id="nobody") == []
+
+
+def test_exam_accuracy_by_topic_can_be_filtered_by_student(tmp_path: Path) -> None:
+    store = seeded_store(tmp_path)
+
+    assert store.exam_accuracy_by_topic() == [
+        {"topic": "attention", "attempts": 2, "correct": 1, "accuracy": 0.5}
+    ]
+    assert store.exam_accuracy_by_topic(student_id="ana") == [
+        {"topic": "attention", "attempts": 1, "correct": 0, "accuracy": 0.0}
+    ]
+
+
+def test_recent_misconceptions_are_newest_first_and_skip_blank_ones(tmp_path: Path) -> None:
+    store = seeded_store(tmp_path)
+
+    assert store.recent_misconceptions() == [
+        {
+            "ts": "2026-11-24T10:00:05+00:00",
+            "student_id": "ana",
+            "topic": "tools",
+            "misconception": "tools run themselves",
+        },
+        {
+            "ts": "2026-11-24T10:00:02+00:00",
+            "student_id": "ben",
+            "topic": "attention",
+            "misconception": "attention is a database lookup",
+        },
+    ]
+    assert [m["student_id"] for m in store.recent_misconceptions(student_id="ben")] == ["ben"]
+    assert len(store.recent_misconceptions(limit=1)) == 1

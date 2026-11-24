@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 import string
 
+from hf_tutor.agents.i18n import DEFAULT_LANGUAGE, text
+
 STRUGGLE_THRESHOLD = 2
 
 _SEPARATORS = {"and", "y", "&", "+", ","}
@@ -56,27 +58,38 @@ def decide_route(route: str, confusion: bool, struggle: int, *, exam_awaiting: b
     return route, struggle
 
 
-def format_question(exam: dict) -> str:
-    lines = [f"Question: {exam['question']}", ""]
+def format_question(exam: dict, language: str = DEFAULT_LANGUAGE) -> str:
+    lines = [f"{text(language, 'question_header')}: {exam['question']}", ""]
     lines += [f"{letter(i)}) {choice['text']}" for i, choice in enumerate(exam["choices"])]
-    reply = (
-        "Reply with the letters of all correct answers (select all that apply)."
-        if len(exam["correct"]) > 1
-        else "Reply with the letter of your answer."
-    )
+    reply = text(language, "reply_many" if len(exam["correct"]) > 1 else "reply_one")
     return "\n".join([*lines, "", reply])
 
 
-def grade_answer(exam: dict, selected: list[int]) -> tuple[bool, str]:
-    """Grade `selected` against the gold answer; feedback comes from the gold `explain` fields."""
+def grade_answer(exam: dict, selected: list[int], language: str = DEFAULT_LANGUAGE) -> tuple[bool, str]:
+    """Grade `selected` against the gold answer; feedback comes from the gold `explain` fields.
+
+    The explanations are course content and stay in English; `explain_label` marks them when the
+    surrounding feedback is in another language.
+    """
     correct = exam["correct"]
     is_correct = sorted(selected) == sorted(correct)
+    label = text(language, "explain_label")
     chosen = [_explain_line(exam, i) for i in sorted(selected)]
     if is_correct:
-        return True, "\n".join(["Correct!", "", *chosen])
+        return True, "\n".join([text(language, "correct"), "", *([label] if label else []), *chosen])
     missing = [_explain_line(exam, i) for i in correct if i not in selected]
     answer = ", ".join(letter(i) for i in correct)
-    return False, "\n".join(["Not quite.", "", *chosen, "", f"Correct answer: {answer}", *missing])
+    return False, "\n".join(
+        [
+            text(language, "incorrect"),
+            "",
+            *([label] if label else []),
+            *chosen,
+            "",
+            f"{text(language, 'correct_answer')}: {answer}",
+            *missing,
+        ]
+    )
 
 
 def letter(index: int) -> str:

@@ -67,7 +67,11 @@ class FakeMapper:
 
 
 class FakeWriter:
-    def __init__(self) -> None:
+    def __init__(
+        self, redirect_reply: str = "I can only help with the course topics.", redirect_error=None
+    ) -> None:
+        self.redirect_reply = redirect_reply
+        self.redirect_error = redirect_error
         self.intro_calls: list[dict] = []
         self.redirect_calls: list[list] = []
 
@@ -77,7 +81,9 @@ class FakeWriter:
 
     def redirect(self, messages):
         self.redirect_calls.append(list(messages))
-        return "I can only help with the course topics."
+        if self.redirect_error is not None:
+            raise self.redirect_error
+        return self.redirect_reply
 
 
 class FakeExtractor:

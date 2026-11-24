@@ -35,9 +35,16 @@ def build_chat_graph(settings: Settings, embedder: Embedder, db_dir: Path | None
         raise IndexNotBuiltError("the course index is empty; run `hf-tutor ingest` first")
     state_dir = db_dir or settings.data_dir
     checkpointer, conn = open_checkpointer(state_dir / settings.checkpoint_db.name)
-    store = AnalyticsStore(state_dir / "analytics.sqlite")
+    store = AnalyticsStore(state_dir / settings.analytics_db.name)
     quizzes = QuizBank.load(settings.data_dir / "quizzes.jsonl")
-    graph = build_graph(build_deps(settings, index), index, quizzes, store, checkpointer=checkpointer)
+    graph = build_graph(
+        build_deps(settings, index),
+        index,
+        quizzes,
+        store,
+        checkpointer=checkpointer,
+        language=settings.language,
+    )
     return graph, store, conn.close
 
 

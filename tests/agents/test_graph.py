@@ -28,11 +28,23 @@ def decision(route: str = "tutor", topic: str = "", confusion: bool = False) -> 
 
 
 class Harness:
-    def __init__(self, index, quizzes, store, *, router=None, mapper=None, extractor=None, checkpointer=None):
+    def __init__(
+        self,
+        index,
+        quizzes,
+        store,
+        *,
+        router=None,
+        mapper=None,
+        extractor=None,
+        checkpointer=None,
+        language="en",
+        writer=None,
+    ):
         self.router = router or FakeRouter()
         self.tutor = FakeTutor()
         self.mapper = mapper or FakeMapper()
-        self.writer = FakeWriter()
+        self.writer = writer or FakeWriter()
         self.extractor = extractor or FakeExtractor()
         self.store = store
         deps = Deps(
@@ -42,7 +54,9 @@ class Harness:
             writer=self.writer,
             analyst=self.extractor,
         )
-        self.graph = build_graph(deps, index, quizzes, store, checkpointer=checkpointer or InMemorySaver())
+        self.graph = build_graph(
+            deps, index, quizzes, store, checkpointer=checkpointer or InMemorySaver(), language=language
+        )
 
     def say(self, text: str, thread: str = "t1", student: str = "ana") -> dict:
         return self.graph.invoke(
@@ -467,3 +481,132 @@ def test_conversations_resume_from_the_sqlite_checkpoint(tmp_path: Path, index, 
     assert [m.content for m in state["messages"]][:3] == ["first question", "tutor reply", "second question"]
     assert state["route"] == "recommend"  # the struggle counter survived the restart
     assert state["student_id"] == "ana"
+
+
+def test_scaffolding_defaults_to_spanish_when_no_language_is_given(
+    index: CourseIndex, quizzes: QuizBank, store: AnalyticsStore
+) -> None:
+    deps = Deps(
+        router=FakeRouter(decision("exam", "attention mechanism")),
+        tutor=FakeTutor(),
+        mapper=FakeMapper(),
+        writer=FakeWriter(),
+        analyst=FakeExtractor(),
+    )
+    graph = build_graph(deps, index, quizzes, store, checkpointer=InMemorySaver())
+
+    state = graph.invoke(
+        {"messages": [HumanMessage(content="examen")], "student_id": "ana"},
+        {"configurable": {"thread_id": "t"}},
+    )
+
+    assert state["messages"][-1].content.startswith("Pregunta: What does the attention mechanism do?")
+
+
+def test_spanish_exam_scaffolding_localizes_labels_and_marks_gold_explanations_as_english(make) -> None:
+    h = make(router=FakeRouter(decision("exam", "attention mechanism")), language="es")
+
+    asked = h.say("quiero un examen")["messages"][-1].content
+    graded = h.say("A")["messages"][-1].content
+
+    assert asked == (
+        "Pregunta: What does the attention mechanism do?\n\n"
+        "A) Compresses the vocabulary\n"
+        "B) Weighs how relevant each token is to the others\n"
+        "C) Stores the weights on disk\n\n"
+        "Responde con la letra de tu respuesta."
+    )
+    assert graded == (
+        "No del todo.\n\nExplicación del curso (en inglés):\n"
+        "A) Attention does not touch the vocabulary.\n\n"
+        "Respuesta correcta: B\nB) Right: attention scores token relevance."
+    )
+
+
+def test_spanish_correct_feedback_and_multi_answer_instruction(make) -> None:
+    h = make(router=FakeRouter(decision("exam", "tokenizers")), language="es")
+
+    asked = h.say("examen de tokenizers")["messages"][-1].content
+    graded = h.say("A y C")["messages"][-1].content
+
+    assert asked.endswith(
+        "Responde con las letras de todas las respuestas correctas (selecciona todas las que apliquen)."
+    )
+    assert graded == (
+        "¡Correcto!\n\nExplicación del curso (en inglés):\n"
+        "A) Normalization cleans the text first.\n"
+        "C) Splitting into words happens before the model."
+    )
+
+
+def test_spanish_clarification_skip_and_empty_states(make, tmp_path, index, store) -> None:
+    h = make(router=FakeRouter(decision("exam", "attention mechanism")), mapper=FakeMapper([]), language="es")
+    h.say("examen")
+
+    unclear = h.say("ni idea")["messages"][-1].content
+    skipped = h.say("saltar")["messages"][-1].content
+
+    assert unclear == (
+        'No pude saber qué opción elegiste. Responde con una letra (A-C) o escribe "saltar" para dejar '
+        "esta pregunta."
+    )
+    assert skipped == "De acuerdo, omitimos esta pregunta."
+
+    empty = Harness(
+        index,
+        QuizBank([]),
+        store,
+        router=FakeRouter(decision("exam", "attention"), decision("recommend", "x")),
+        language="es",
+    )
+    assert empty.say("examen")["messages"][-1].content == (
+        "Todavía no hay preguntas de examen disponibles; ejecuta `hf-tutor ingest` primero."
+    )
+    no_material = Harness(
+        CourseIndexFactory.empty(tmp_path),
+        QuizBank([]),
+        AnalyticsStore(tmp_path / "x.sqlite"),
+        router=FakeRouter(decision("recommend", "x")),
+        language="es",
+    )
+    assert no_material.say("ayuda")["messages"][-1].content == (
+        "No encontré material previo sobre este tema; sigamos con la lección actual."
+    )
+
+
+def test_saltar_also_skips_in_english(make) -> None:
+    h = make(router=FakeRouter(decision("exam", "attention mechanism")))
+    h.say("quiz me")
+
+    state = h.say("saltar")
+
+    assert state["messages"][-1].content == "Okay, skipping this question."
+    assert state["exam"] is None
+
+
+@pytest.mark.parametrize(
+    ("language", "expected"),
+    [
+        (
+            "es",
+            "Solo puedo ayudarte con los temas de los cursos de Hugging Face (NLP/LLM y Agents); "
+            "¿sobre cuál quieres aprender?",
+        ),
+        (
+            "en",
+            "I can only help with the Hugging Face NLP/LLM and Agents course topics; "
+            "which one would you like to learn about?",
+        ),
+    ],
+)
+@pytest.mark.parametrize("failure", ["error", "blank"])
+def test_off_topic_uses_the_localized_fallback_when_the_writer_fails(
+    make, language: str, expected: str, failure: str
+) -> None:
+    writer = FakeWriter(redirect_error=RuntimeError("llm down")) if failure == "error" else FakeWriter("  ")
+    h = make(router=FakeRouter(decision("off_topic", "football")), language=language, writer=writer)
+
+    state = h.say("who won the match?")
+
+    assert state["messages"][-1].content == expected
+    assert h.store.events()[-1]["route"] == "off_topic"
