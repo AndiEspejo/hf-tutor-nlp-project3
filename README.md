@@ -36,7 +36,17 @@ Create a `.env` file in the project root (it is git-ignored):
 
 ```bash
 uv run hf-tutor --help
+uv run hf-tutor ingest                                # once: fetch the courses and build the local index (no API key)
+uv run hf-tutor chat [--student ID] [--thread ID]     # chat with the tutor; /exit or Ctrl-D to quit
 ```
+
+`chat` needs `OPENROUTER_API_KEY` and an ingested index. Reuse the same `--thread` to resume a
+conversation (checkpoints live in `HF_TUTOR_DATA_DIR/checkpoints.sqlite`). Every turn also writes an event to
+`HF_TUTOR_DATA_DIR/analytics.sqlite` under `--student`, which feeds the teacher insights.
+
+In the chat, ask a course question for **Socratic** tutoring, ask for a quiz ("quiz me on tokenizers") for an
+**exam** question (answer with a letter such as `b` or `A y C`, free text, or `skip`), and the tutor
+**recommends earlier lessons** when you report confusion twice in a row or miss exam answers.
 
 ## Development
 

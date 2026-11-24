@@ -26,3 +26,103 @@ class HashingEmbedder:
 
     def embed_query(self, text: str) -> list[float]:
         return self._embed(text)
+
+
+class FakeRouter:
+    """Returns queued RouterDecisions; fails the test when called with an empty queue."""
+
+    def __init__(self, *decisions) -> None:
+        self.queue = list(decisions)
+        self.calls: list[dict] = []
+
+    def route(self, messages, topic):
+        self.calls.append({"messages": list(messages), "topic": topic})
+        assert self.queue, "router was called but no decision was queued"
+        return self.queue.pop(0)
+
+
+class FakeTutor:
+    """Stands in for the create_agent runnable: records inputs and appends a canned reply."""
+
+    def __init__(self, reply: str = "tutor reply") -> None:
+        self.reply = reply
+        self.calls: list[dict] = []
+
+    def invoke(self, payload, *, context=None):
+        from langchain_core.messages import AIMessage
+
+        self.calls.append({"messages": list(payload["messages"]), "context": context})
+        return {"messages": [*payload["messages"], AIMessage(content=self.reply)]}
+
+
+class FakeMapper:
+    def __init__(self, *answers: list[int]) -> None:
+        self.queue = list(answers)
+        self.calls: list[dict] = []
+
+    def map(self, question, choices, text):
+        self.calls.append({"question": question, "choices": list(choices), "text": text})
+        assert self.queue, "mapper was called but no answer was queued"
+        return self.queue.pop(0)
+
+
+class FakeWriter:
+    def __init__(self) -> None:
+        self.intro_calls: list[dict] = []
+        self.redirect_calls: list[list] = []
+
+    def recommendation_intro(self, messages, topic):
+        self.intro_calls.append({"messages": list(messages), "topic": topic})
+        return "Let's revisit some earlier material."
+
+    def redirect(self, messages):
+        self.redirect_calls.append(list(messages))
+        return "I can only help with the course topics."
+
+
+class FakeExtractor:
+    def __init__(self, record=None, error: Exception | None = None) -> None:
+        self.record = record
+        self.error = error
+        self.calls: list[list] = []
+
+    def extract(self, messages):
+        from hf_tutor.agents.interfaces import AnalystRecord
+
+        self.calls.append(list(messages))
+        if self.error is not None:
+            raise self.error
+        return self.record or AnalystRecord()
+
+
+class FakeStructuredLLM:
+    """Chat-model double covering `with_structured_output` and plain `invoke`."""
+
+    def __init__(self, *outputs) -> None:
+        self.outputs = list(outputs)
+        self.schema = None
+        self.method = None
+        self.prompts: list[list] = []
+
+    def with_structured_output(self, schema, *, method="function_calling", **_):
+        self.schema = schema
+        self.method = method
+        return self
+
+    def invoke(self, prompt, *_, **__):
+        from langchain_core.messages import AIMessage
+
+        self.prompts.append(list(prompt))
+        output = self.outputs.pop(0)
+        return AIMessage(content=output) if isinstance(output, str) else output
+
+
+def tool_calling_model(*messages):
+    """GenericFakeChatModel that accepts `bind_tools`, for create_agent tests."""
+    from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+
+    class ToolCallingFake(GenericFakeChatModel):
+        def bind_tools(self, tools, **kwargs):
+            return self
+
+    return ToolCallingFake(messages=iter(messages))

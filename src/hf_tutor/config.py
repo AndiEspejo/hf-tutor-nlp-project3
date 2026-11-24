@@ -38,7 +38,9 @@ def load_settings(env_file: str | Path | None = ".env", *, require_api_key: bool
 
     api_key = os.getenv("OPENROUTER_API_KEY", "")
     if require_api_key and not api_key:
-        raise ConfigError("OPENROUTER_API_KEY is not set; copy .env.example to .env and fill it in")
+        raise ConfigError(
+            "OPENROUTER_API_KEY is not set; add it to a .env file in the project root (see README)"
+        )
 
     return Settings(
         openrouter_api_key=api_key,
