@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import uuid
+from pathlib import Path
 
 from hf_tutor.config import load_settings
 
@@ -28,6 +29,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     chat.add_argument("--student", default="student", help="student id used for the teacher analytics")
     chat.add_argument("--thread", default=None, help="conversation id; reuse it to resume a conversation")
+    app = commands.add_parser(
+        "app",
+        help="open the Streamlit app (student chat and teacher panel)",
+        description="Run the Streamlit app with a student chat page and a teacher panel. The student page "
+        "needs OPENROUTER_API_KEY and a built index (run `hf-tutor ingest` first); the teacher panel only "
+        "reads the analytics database. Set HF_TUTOR_LANGUAGE to es (default) or en.",
+    )
+    app.add_argument("--port", type=int, default=None, help="port for the Streamlit server (default: 8501)")
     return parser
 
 
@@ -38,6 +47,8 @@ def main(argv: list[str] | None = None) -> None:
         _ingest()
     elif args.command == "chat":
         _chat(args.student, args.thread or uuid.uuid4().hex[:8])
+    elif args.command == "app":
+        _app(args.port)
     else:
         parser.print_help()
 
@@ -77,3 +88,19 @@ def _start_chat(settings, student: str, thread: str) -> None:
         run_chat(graph, student, thread)
     finally:
         close()
+
+
+def _app(port: int | None) -> None:
+    entry = Path(__file__).parent / "app" / "streamlit_app.py"
+    # Headless skips Streamlit's first-run email prompt, which otherwise blocks startup;
+    # the server still prints the local URL to open.
+    argv = ["run", str(entry), "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+    if port is not None:
+        argv += ["--server.port", str(port)]
+    _run_streamlit(argv)
+
+
+def _run_streamlit(argv: list[str]) -> None:
+    from streamlit.web.cli import main as streamlit_main
+
+    streamlit_main.main(args=argv, prog_name="hf-tutor app")
