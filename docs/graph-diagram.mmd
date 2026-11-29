@@ -1,0 +1,32 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	supervisor(supervisor)
+	tutor(tutor)
+	exam_ask(exam_ask)
+	exam_grade(exam_grade)
+	recommend(recommend)
+	off_topic(off_topic)
+	analyst(analyst)
+	reporter(reporter)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> supervisor;
+	analyst --> reporter;
+	exam_ask --> analyst;
+	exam_grade --> analyst;
+	off_topic --> analyst;
+	recommend --> analyst;
+	supervisor -.-> exam_ask;
+	supervisor -.-> exam_grade;
+	supervisor -.-> off_topic;
+	supervisor -.-> recommend;
+	supervisor -.-> tutor;
+	tutor --> analyst;
+	reporter --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

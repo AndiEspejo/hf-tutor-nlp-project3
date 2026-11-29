@@ -10,7 +10,7 @@ from hf_tutor.evals.metrics import (
     summarize_by_course,
 )
 
-# Rank-ordered relevance flags of the retrieved chunks, one list per query.
+# Flags de relevancia ordenados por rank de los chunks recuperados, una lista por consulta.
 RANK_2 = [False, True, False, False, False]
 RANK_1 = [True, False, False, False, False]
 NO_HIT = [False] * 5
