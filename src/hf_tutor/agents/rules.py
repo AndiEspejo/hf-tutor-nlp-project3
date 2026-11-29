@@ -1,11 +1,11 @@
-"""Deterministic tutoring rules: routing overrides, answer parsing, grading."""
+"""Reglas de tutoría deterministas: overrides de enrutado, parsing de respuestas, corrección."""
 
 from __future__ import annotations
 
 import re
 import string
 
-from hf_tutor.agents.i18n import DEFAULT_LANGUAGE, text
+from hf_tutor.agents.i18n import text
 
 STRUGGLE_THRESHOLD = 2
 
@@ -28,7 +28,8 @@ _FILLER = {
 
 
 def parse_letters(text: str, n_choices: int) -> list[int] | None:
-    """Zero-based choice indices when `text` is only letters ("b", "A y C"); None for free text."""
+    """Índices base-cero de las opciones cuando `text` es solo letras ("b", "A y C");
+    None para texto libre."""
     tokens = re.findall(r"[^\W\d_]+|[&+,]", text.lower())
     selected: set[int] = set()
     for token in tokens:
@@ -45,7 +46,7 @@ def parse_letters(text: str, n_choices: int) -> list[int] | None:
 
 
 def decide_route(route: str, confusion: bool, struggle: int, *, exam_awaiting: bool) -> tuple[str, int]:
-    """Apply the deterministic overrides to the router's route; returns (node, new struggle)."""
+    """Aplica las overrides deterministas a la ruta del router; devuelve (nodo, nuevo struggle)."""
     if exam_awaiting:
         return "exam_grade", struggle
     if route == "tutor":
@@ -58,35 +59,33 @@ def decide_route(route: str, confusion: bool, struggle: int, *, exam_awaiting: b
     return route, struggle
 
 
-def format_question(exam: dict, language: str = DEFAULT_LANGUAGE) -> str:
-    lines = [f"{text(language, 'question_header')}: {exam['question']}", ""]
+def format_question(exam: dict) -> str:
+    lines = [f"{text('question_header')}: {exam['question']}", ""]
     lines += [f"{letter(i)}) {choice['text']}" for i, choice in enumerate(exam["choices"])]
-    reply = text(language, "reply_many" if len(exam["correct"]) > 1 else "reply_one")
+    reply = text("reply_many" if len(exam["correct"]) > 1 else "reply_one")
     return "\n".join([*lines, "", reply])
 
 
-def grade_answer(exam: dict, selected: list[int], language: str = DEFAULT_LANGUAGE) -> tuple[bool, str]:
-    """Grade `selected` against the gold answer; feedback comes from the gold `explain` fields.
+def grade_answer(exam: dict, selected: list[int]) -> tuple[bool, str]:
+    """Califica `selected` contra la respuesta gold; el feedback sale de los campos `explain` gold.
 
-    The explanations are course content and stay in English; `explain_label` marks them when the
-    surrounding feedback is in another language.
+    Las explicaciones son contenido del curso y quedan en inglés; `explain_label` lo marca así.
     """
     correct = exam["correct"]
     is_correct = sorted(selected) == sorted(correct)
-    label = text(language, "explain_label")
     chosen = [_explain_line(exam, i) for i in sorted(selected)]
     if is_correct:
-        return True, "\n".join([text(language, "correct"), "", *([label] if label else []), *chosen])
+        return True, "\n".join([text("correct"), "", text("explain_label"), *chosen])
     missing = [_explain_line(exam, i) for i in correct if i not in selected]
     answer = ", ".join(letter(i) for i in correct)
     return False, "\n".join(
         [
-            text(language, "incorrect"),
+            text("incorrect"),
             "",
-            *([label] if label else []),
+            text("explain_label"),
             *chosen,
             "",
-            f"{text(language, 'correct_answer')}: {answer}",
+            f"{text('correct_answer')}: {answer}",
             *missing,
         ]
     )

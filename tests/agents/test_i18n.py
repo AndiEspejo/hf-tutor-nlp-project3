@@ -1,34 +1,25 @@
 import pytest
 
-from hf_tutor.agents.i18n import CATALOG, DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, text
+from hf_tutor.agents.i18n import MESSAGES, text
 
 
-def test_spanish_is_the_default_and_both_languages_are_supported() -> None:
-    assert DEFAULT_LANGUAGE == "es"
-    assert SUPPORTED_LANGUAGES == ("es", "en")
+def test_the_catalog_is_a_single_flat_mapping_of_spanish_messages() -> None:
+    assert MESSAGES
+    assert all(isinstance(key, str) and isinstance(value, str) for key, value in MESSAGES.items())
 
 
-def test_every_language_defines_exactly_the_same_keys() -> None:
-    assert set(CATALOG) == set(SUPPORTED_LANGUAGES)
-    assert CATALOG["es"].keys() == CATALOG["en"].keys()
-
-
-def test_text_returns_the_message_for_the_language() -> None:
-    assert text("es", "page_student") == "Estudiante"
-    assert text("en", "page_student") == "Student"
-    assert text("es", "page_teacher") == "Docente"
-    assert text("en", "page_teacher") == "Teacher"
+def test_text_returns_the_spanish_message_for_a_known_key() -> None:
+    assert text("page_student") == "Estudiante"
 
 
 def test_text_fills_placeholders() -> None:
-    assert text("en", "unclear", last="C").endswith(
-        'Reply with a letter (A-C), or say "skip" to leave this question.'
+    assert "(A-D)" in text("unclear", last="D")
+    assert text("unclear", last="C").endswith(
+        'Responde con una letra (A-C) o escribe "saltar" para dejar esta pregunta.'
     )
-    assert "(A-D)" in text("es", "unclear", last="D")
+    assert text("turn_error", error="boom") == "No pude responder: boom"
 
 
-def test_text_rejects_unknown_languages_and_keys() -> None:
-    with pytest.raises(ValueError, match="unsupported language 'fr'; use one of: es, en"):
-        text("fr", "page_student")
+def test_text_raises_for_an_unknown_key() -> None:
     with pytest.raises(KeyError):
-        text("es", "no_such_key")
+        text("no_such_key")
