@@ -21,8 +21,9 @@ EMPTY_UNIT = "9. A unit without indexed chunks"
 LLM_UNIT = "1. Transformer models"
 OTHER_MODEL = "other/Tiny Model:v2"
 
-# Hand-checked against HashingEmbedder: the first two stems retrieve a chunk of their own unit at rank 1;
-# the third names a unit that has no chunks, so nothing retrieved is ever relevant.
+# Verificado a mano contra HashingEmbedder: los primeros dos stems recuperan un chunk
+# de su propia unidad en rank 1; el tercero nombra una unidad sin chunks, así que nada
+# de lo recuperado es relevante.
 QUIZZES = [
     (
         "agents-course:unit1/quiz1:0",
@@ -127,7 +128,7 @@ def test_configured_model_is_evaluated_on_the_main_index_and_written_to_json(
     assert data["ks"] == [1, 3, 5]
     overall = data["metrics"]["overall"]
     assert overall["queries"] == 3
-    # The first two queries hit their own unit at rank 1; the third never does.
+    # Las primeras dos consultas pegan en su propia unidad en rank 1; la tercera nunca lo hace.
     assert overall["at_k"]["1"]["hit"] == pytest.approx(2 / 3)
     assert overall["at_k"]["1"]["mrr"] == pytest.approx(2 / 3)
     assert overall["at_k"]["3"]["zero_hit_queries"] == 1
