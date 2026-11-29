@@ -1,4 +1,4 @@
-"""Pure helpers that turn graph output into what the pages display."""
+"""Helpers puros que convierten la salida del grafo en lo que muestran las páginas."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ _TRAILING = ".,;:!?"
 
 
 def lesson_links(text: str) -> list[tuple[str, str]]:
-    """(label, url) for each distinct course lesson URL cited in `text`, in order of appearance."""
+    """(label, url) por cada URL distinta de lección citada en `text`, en orden de aparición."""
     links: dict[str, str] = {}
     for match in _LESSON_URL.finditer(text):
         url = match.group().rstrip(_TRAILING)
@@ -22,7 +22,7 @@ def lesson_links(text: str) -> list[tuple[str, str]]:
 
 
 def exam_choices(exam: dict[str, Any] | None) -> str | None:
-    """The open exam question with lettered choices as markdown; None when nothing awaits an answer."""
+    """La pregunta de examen activa con opciones con letras en markdown; None cuando nada espera respuesta."""
     if not exam or not exam.get("awaiting_answer"):
         return None
     choices = [f"**{letter(i)})** {choice['text']}" for i, choice in enumerate(exam["choices"])]

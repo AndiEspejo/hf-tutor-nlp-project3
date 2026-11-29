@@ -15,16 +15,14 @@ def pages_script() -> None:
 
     from hf_tutor.app.streamlit_app import build_pages
 
-    for language in ("es", "en"):
-        st.session_state[language] = [(p.title, p.url_path) for p in build_pages(language)]
+    st.session_state["pages"] = [(p.title, p.url_path) for p in build_pages()]
 
 
-def test_the_app_has_a_student_and_a_teacher_page_named_per_language() -> None:
+def test_the_app_has_the_student_page() -> None:
     at = AppTest.from_function(pages_script, default_timeout=30).run()
 
     assert not at.exception
-    assert at.session_state["es"] == [("Estudiante", ""), ("Docente", "docente")]
-    assert at.session_state["en"] == [("Student", ""), ("Teacher", "docente")]
+    assert at.session_state["pages"] == [("Estudiante", "")]
 
 
 def test_the_entry_point_opens_on_the_student_page(app_env) -> None:
@@ -40,12 +38,14 @@ def test_the_entry_point_opens_on_the_student_page(app_env) -> None:
 def test_the_entry_point_shows_a_configuration_error_without_a_traceback(
     app_env, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HF_TUTOR_LANGUAGE", "fr")
+    monkeypatch.setenv("HF_TUTOR_PROVIDER", "gemini")
 
     at = AppTest.from_function(entry_script, default_timeout=30).run()
 
     assert not at.exception
-    assert [e.value for e in at.error] == ["HF_TUTOR_LANGUAGE must be one of: es, en; got 'fr'"]
+    assert [e.value for e in at.error] == [
+        "HF_TUTOR_PROVIDER must be one of: openrouter, anthropic; got 'gemini'"
+    ]
 
 
 def test_lesson_links_extracts_unique_urls_without_trailing_punctuation() -> None:

@@ -1,4 +1,4 @@
-"""Shared app resources: settings, the compiled tutor graph, and the analytics store."""
+"""Recursos compartidos de la app: settings y el grafo del tutor compilado."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ from dataclasses import dataclass
 
 import streamlit as st
 
-from hf_tutor.agents.analytics import AnalyticsStore
 from hf_tutor.agents.chat import IndexNotBuiltError, build_chat_graph
 from hf_tutor.config import ConfigError, Settings, load_settings
 
@@ -18,7 +17,7 @@ class Runtime:
 
 
 def create_runtime() -> Runtime:
-    """Build the graph from the environment; raises ConfigError or IndexNotBuiltError."""
+    """Construye el grafo desde el entorno; lanza ConfigError o IndexNotBuiltError."""
     from hf_tutor.corpus.embeddings import SentenceTransformerEmbedder
 
     settings = load_settings()
@@ -37,22 +36,8 @@ def get_runtime() -> Runtime:
     return create_runtime()
 
 
-@st.cache_resource(show_spinner=False)
-def get_store() -> AnalyticsStore:
-    return AnalyticsStore(get_settings().analytics_db)
-
-
-def settings_or_stop() -> Settings:
-    """The settings, or an `st.error` with the exact message and a stopped script."""
-    try:
-        return get_settings()
-    except ConfigError as exc:
-        st.error(str(exc))
-        st.stop()
-
-
 def runtime_or_stop() -> Runtime:
-    """The tutor graph, or an `st.error` with the exact message and a stopped script."""
+    """El grafo del tutor, o un `st.error` con el mensaje exacto y el script detenido."""
     try:
         return get_runtime()
     except (ConfigError, IndexNotBuiltError) as exc:

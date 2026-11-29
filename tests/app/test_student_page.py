@@ -182,11 +182,27 @@ def test_a_failing_turn_is_reported_with_st_error_not_a_traceback(app_env) -> No
     assert [e.value for e in at.error] == ["No pude responder: boom"]
 
 
-def test_labels_follow_the_language_setting(app_env, monkeypatch: pytest.MonkeyPatch) -> None:
+def switchable_script() -> None:
+    """Cada run() de AppTest re-ejecuta el script, como al alternar páginas de Streamlit."""
+
+    from hf_tutor.app.student import render_student
+
+    render_student()
+
+
+def test_the_student_id_and_conversation_survive_page_switches(app_env) -> None:
     app_env.build_index()
-    monkeypatch.setenv("HF_TUTOR_LANGUAGE", "en")
+    tutor_says(app_env)
+    at = AppTest.from_function(switchable_script, default_timeout=30).run()
+    at.sidebar.text_input[0].set_value("ana").run()
+    at.chat_input[0].set_value("hello").run()
+    thread = at.session_state["thread_id"]
+    assert at.chat_message.len == 2
 
-    at = run_app()
+    at.run()  # el usuario navega y vuelve: el script se re-ejecuta completo
+    at.run()
 
-    assert at.sidebar.button[0].label == "New conversation"
-    assert at.sidebar.text_input[0].label == "Student ID"
+    assert not at.exception
+    assert at.sidebar.text_input[0].value == "ana"
+    assert at.session_state["thread_id"] == thread
+    assert at.chat_message.len == 2

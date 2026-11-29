@@ -1,1 +1,1 @@
-"""Streamlit app: student chat and teacher panel."""
+"""App de Streamlit: chat del estudiante y panel docente."""

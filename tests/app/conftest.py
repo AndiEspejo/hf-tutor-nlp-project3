@@ -12,7 +12,7 @@ from tests.fakes import FakeExtractor, FakeMapper, FakeRouter, FakeTutor, FakeWr
 
 
 class AppEnv:
-    """An isolated data dir plus fake deps wired in place of the OpenRouter-backed ones."""
+    """Un data dir aislado más deps falsas conectadas en lugar de las respaldadas por OpenRouter."""
 
     def __init__(self, data_dir: Path) -> None:
         self.data_dir = data_dir
@@ -42,7 +42,6 @@ def app_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.chdir(tmp_path)  # the working directory has no dotenv file to pick up
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-test")
     monkeypatch.setenv("HF_TUTOR_DATA_DIR", str(env.data_dir))
-    monkeypatch.setenv("HF_TUTOR_LANGUAGE", "es")
     monkeypatch.setattr(
         "hf_tutor.corpus.embeddings.SentenceTransformerEmbedder", lambda *a, **k: HashingEmbedder()
     )
