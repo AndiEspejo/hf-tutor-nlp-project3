@@ -1,4 +1,4 @@
-"""Interactive chat session: wiring from settings to a compiled graph, and the console loop."""
+"""Sesión de chat interactiva: cableado desde settings hasta un grafo compilado, y el bucle de consola."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from hf_tutor.corpus.index import CourseIndex
 
 
 class IndexNotBuiltError(RuntimeError):
-    """Raised when the course index has not been built yet."""
+    """Se lanza cuando el índice del curso todavía no fue construido."""
 
 
 def open_checkpointer(path: Path) -> tuple[SqliteSaver, sqlite3.Connection]:
@@ -29,7 +29,7 @@ def open_checkpointer(path: Path) -> tuple[SqliteSaver, sqlite3.Connection]:
 
 
 def build_chat_graph(settings: Settings, embedder: Embedder, db_dir: Path | None = None):
-    """Compile the tutor graph over the ingested corpus; returns (graph, analytics store, close)."""
+    """Compila el grafo del tutor sobre el corpus ingerido; devuelve (grafo, almacén de analítica, close)."""
     index = CourseIndex(settings.chroma_dir, embedder)
     if index.count() == 0:
         raise IndexNotBuiltError("the course index is empty; run `hf-tutor ingest` first")
@@ -43,7 +43,6 @@ def build_chat_graph(settings: Settings, embedder: Embedder, db_dir: Path | None
         quizzes,
         store,
         checkpointer=checkpointer,
-        language=settings.language,
     )
     return graph, store, conn.close
 
@@ -63,10 +62,10 @@ def run_chat(
     read: Callable[[str], str] = input,
     write: Callable[[str], None] = print,
 ) -> None:
-    write(f"Student: {student_id} | thread: {thread_id} | type /exit to quit")
+    write(f"Estudiante: {student_id} | conversación: {thread_id} | escribe /exit para salir")
     while True:
         try:
-            line = read("you> ")
+            line = read("tú> ")
         except (EOFError, KeyboardInterrupt):
             break
         text = line.strip()

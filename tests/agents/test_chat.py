@@ -39,7 +39,7 @@ def test_run_chat_loops_until_exit_and_skips_blank_lines(index, quizzes, store) 
     run_chat(graph, "ana", "t9", read=lambda _prompt: next(inputs), write=output.append)
 
     assert output == [
-        "Student: ana | thread: t9 | type /exit to quit",
+        "Estudiante: ana | conversación: t9 | escribe /exit para salir",
         "tutor> tutor reply",
     ]
     assert next(inputs) == "never read"
@@ -55,7 +55,7 @@ def test_run_chat_ends_cleanly_on_eof(index, quizzes, store) -> None:
     output: list[str] = []
     run_chat(graph, "ana", "t9", read=read, write=output.append)
 
-    assert output == ["Student: ana | thread: t9 | type /exit to quit"]
+    assert output == ["Estudiante: ana | conversación: t9 | escribe /exit para salir"]
     assert store.events() == []
 
 

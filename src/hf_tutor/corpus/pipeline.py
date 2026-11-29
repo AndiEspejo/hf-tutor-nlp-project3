@@ -1,4 +1,4 @@
-"""End-to-end ingestion: fetch courses, build chunks and quizzes, write catalogs, index."""
+"""Ingesta de punta a punta: descarga los cursos, construye chunks y quizzes, escribe catálogos, indexa."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ class IngestReport:
 
 
 def build_corpus(roots: dict[str, Path], max_chars: int = 1500) -> Corpus:
-    """Parse every course root (its `_toctree.yml` and pages) into lessons, chunks, and quizzes."""
+    """Parsea cada raíz de curso (su `_toctree.yml` y páginas) en lecciones, chunks y quizzes."""
     corpus = Corpus()
     for course_id, root in roots.items():
         corpus.lessons.extend(parse_toctree(root / "_toctree.yml", COURSES[course_id]))

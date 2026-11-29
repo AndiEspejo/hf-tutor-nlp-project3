@@ -1,1 +1,1 @@
-"""LangGraph multi-agent tutor: supervisor, Socratic tutor, examiner, recommender, analyst."""
+"""Tutor multiagente con LangGraph: supervisor, tutor socrático, examinador, recomendador, analista."""

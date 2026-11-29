@@ -1,4 +1,4 @@
-"""The LangGraph workflow: supervisor -> specialist node -> analyst."""
+"""El flujo LangGraph: supervisor -> nodo especialista -> analista."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 
 from hf_tutor.agents.analytics import AnalyticsStore
-from hf_tutor.agents.i18n import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, text
+from hf_tutor.agents.i18n import text
 from hf_tutor.agents.interfaces import Deps, TutorContext
 from hf_tutor.agents.quizzes import QuizBank
 from hf_tutor.agents.rules import decide_route, format_question, grade_answer, letter, parse_letters
@@ -34,7 +34,7 @@ class TutorState(TypedDict, total=False):
     struggle: int
     exam: dict[str, Any] | None
     asked_quiz_ids: list[str]
-    # Per-turn outputs the analyst reads; the supervisor clears them at the start of every turn.
+    # Salidas por turno que lee el analista; el supervisor las limpia al inicio de cada turno.
     exam_result: dict[str, Any] | None
     recommended: list[dict[str, str]]
 
@@ -45,11 +45,7 @@ def build_graph(
     quizzes: QuizBank,
     store: AnalyticsStore,
     checkpointer: BaseCheckpointSaver | None = None,
-    language: str = DEFAULT_LANGUAGE,
 ):
-    if language not in SUPPORTED_LANGUAGES:
-        raise ValueError(f"unsupported language {language!r}; use one of: {', '.join(SUPPORTED_LANGUAGES)}")
-
     def supervisor(state: TutorState) -> dict[str, Any]:
         reset = {"exam_result": None, "recommended": []}
         exam = state.get("exam")
@@ -83,10 +79,21 @@ def build_graph(
         asked = state.get("asked_quiz_ids", [])
         quiz = quizzes.pick(state.get("topic_position"), set(asked))
         if quiz is None:
-            return {"messages": [AIMessage(content=text(language, "no_questions"))], "exam": None}
+            return {"messages": [AIMessage(content=text("no_questions"))], "exam": None}
         exam = quizzes.to_exam(quiz, state.get("topic") or quiz.unit_title)
+        if deps.translator is not None:
+            try:
+                question, choices = deps.translator.translate(
+                    exam["question"], [choice["text"] for choice in exam["choices"]]
+                )
+            except Exception as exc:  # a failing translator must not break the exam turn
+                logger.warning("question translation failed: %s", exc)
+            else:
+                exam["question"] = question
+                for choice, translated in zip(exam["choices"], choices, strict=True):
+                    choice["text"] = translated
         return {
-            "messages": [AIMessage(content=format_question(exam, language))],
+            "messages": [AIMessage(content=format_question(exam))],
             "exam": exam,
             "topic": exam["topic"],
             "topic_position": quiz.curriculum_position,
@@ -97,7 +104,7 @@ def build_graph(
         exam = state["exam"]
         answer = _last_student_text(state)
         if answer.strip().lower() in SKIP_WORDS:
-            return {"messages": [AIMessage(content=text(language, "skipped"))], "exam": None}
+            return {"messages": [AIMessage(content=text("skipped"))], "exam": None}
 
         n_choices = len(exam["choices"])
         selected = parse_letters(answer, n_choices)
@@ -106,10 +113,10 @@ def build_graph(
             mapped = deps.mapper.map(exam["question"], choices, answer)
             selected = sorted({i for i in mapped if 0 <= i < n_choices})
         if not selected:
-            hint = text(language, "unclear", last=letter(n_choices - 1))
+            hint = text("unclear", last=letter(n_choices - 1))
             return {"messages": [AIMessage(content=hint)]}
 
-        correct, feedback = grade_answer(exam, selected, language)
+        correct, feedback = grade_answer(exam, selected)
         return {
             "messages": [AIMessage(content=feedback)],
             "exam": None,
@@ -121,7 +128,7 @@ def build_graph(
         topic = state.get("topic") or _last_student_text(state)
         hits = index.search_lessons(topic, k=3, before_position=state.get("topic_position"))
         if not hits:
-            return {"messages": [AIMessage(content=text(language, "no_material"))], "struggle": 0}
+            return {"messages": [AIMessage(content=text("no_material"))], "struggle": 0}
         lessons = [
             {"title": h.chunk.section_title, "unit": h.chunk.unit_title, "url": h.chunk.url} for h in hits
         ]
@@ -139,7 +146,7 @@ def build_graph(
         except Exception as exc:  # a failing LLM must not leave the student without an answer
             logger.warning("off-topic redirect failed: %s", exc)
             reply = ""
-        return {"messages": [AIMessage(content=reply.strip() or text(language, "off_topic_fallback"))]}
+        return {"messages": [AIMessage(content=reply.strip() or text("off_topic_fallback"))]}
 
     def analyst(state: TutorState, config: RunnableConfig) -> dict[str, Any]:
         record = None
@@ -171,15 +178,38 @@ def build_graph(
         )
         return {}
 
+    def reporter(state: TutorState) -> dict[str, Any]:
+        rep = deps.reporter
+        if rep is None:
+            return {}
+        try:
+            worth = rep.should_update(
+                state["messages"][-RECENT_MESSAGES:],
+                state.get("exam_result"),
+                state.get("recommended") or [],
+            )
+        except Exception as exc:  # the report gate must never break the student's turn
+            logger.warning("report decision failed: %s", exc)
+            return {}
+        if not worth:
+            return {}
+        try:
+            rep.publish(store.report_markdown())
+        except Exception as exc:  # a failing Drive push must never break the student's turn
+            logger.warning("drive report failed: %s", exc)
+        return {}
+
     builder = StateGraph(TutorState)
     builder.add_node("supervisor", supervisor)
     for name, node in zip(SPECIALISTS, (tutor, exam_ask, exam_grade, recommend, off_topic), strict=True):
         builder.add_node(name, node)
         builder.add_edge(name, "analyst")
     builder.add_node("analyst", analyst)
+    builder.add_node("reporter", reporter)
     builder.add_edge(START, "supervisor")
     builder.add_conditional_edges("supervisor", lambda state: state["route"], list(SPECIALISTS))
-    builder.add_edge("analyst", END)
+    builder.add_edge("analyst", "reporter")
+    builder.add_edge("reporter", END)
     return builder.compile(checkpointer=checkpointer)
 
 

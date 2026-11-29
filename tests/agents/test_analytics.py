@@ -212,3 +212,20 @@ def test_recent_misconceptions_are_newest_first_and_skip_blank_ones(tmp_path: Pa
     ]
     assert [m["student_id"] for m in store.recent_misconceptions(student_id="ben")] == ["ben"]
     assert len(store.recent_misconceptions(limit=1)) == 1
+
+
+def test_report_markdown_aggregates_the_four_sections(tmp_path: Path) -> None:
+    from hf_tutor.agents.analytics import AnalyticsStore
+
+    store = AnalyticsStore(tmp_path / "analytics.sqlite", clock=lambda: "2026-11-27T00:00:00+00:00")
+    store.record(student_id="ana", thread_id="t", route="tutor", topic="attention", confusion=True,
+                 misconception="thinks attention stores weights", sentiment="negative")
+    store.record(student_id="ben", thread_id="t", route="recommend", topic="attention",
+                 recommended=[{"title": "A", "unit": "U", "url": "u://a"}])
+
+    report = store.report_markdown()
+
+    assert report.startswith("# Reporte del docente")
+    assert "ana" in report and "ben" in report
+    assert "attention" in report and "A" in report
+    assert "thinks attention stores weights" in report

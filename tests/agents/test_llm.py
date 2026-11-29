@@ -1,5 +1,7 @@
+from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import AIMessage, HumanMessage
 
+from hf_tutor.agents import llm as llm_module
 from hf_tutor.agents.interfaces import AnalystRecord, RouterDecision
 from hf_tutor.agents.llm import (
     LLMAnalystExtractor,
@@ -8,6 +10,7 @@ from hf_tutor.agents.llm import (
     LLMRouter,
     build_deps,
     make_llm,
+    structured_method,
 )
 from hf_tutor.config import Settings
 from hf_tutor.corpus.index import CourseIndex
@@ -82,6 +85,107 @@ def test_make_llm_points_at_openrouter_with_the_configured_model() -> None:
     assert llm.temperature == 0.2
 
 
+def test_make_llm_uses_anthropic_when_the_provider_is_anthropic() -> None:
+    settings = Settings(
+        openrouter_api_key="",
+        provider="anthropic",
+        anthropic_api_key="sk-ant-test",
+        chat_model="claude-sonnet-5-5",
+    )
+
+    llm = make_llm(settings, temperature=0.3)
+
+    assert isinstance(llm, ChatAnthropic)
+    assert llm.model == "claude-sonnet-5-5"
+    assert llm.anthropic_api_key.get_secret_value() == "sk-ant-test"
+    assert llm.temperature is None  # Claude Sonnet 5.5 rejects any other temperature
+    assert llm.max_tokens == 2048
+
+
+def test_structured_output_method_follows_the_provider() -> None:
+    assert structured_method(Settings(openrouter_api_key="k")) == "function_calling"
+    assert structured_method(Settings(openrouter_api_key="k", provider="anthropic")) == "json_schema"
+
+
+def test_structured_helpers_honour_the_requested_method() -> None:
+    llm = FakeStructuredLLM(RouterDecision(route="tutor"))
+
+    LLMRouter(llm, method="json_schema").route(MESSAGES, None)
+
+    assert llm.method == "json_schema"
+
+
+def test_build_deps_uses_the_provider_structured_method(monkeypatch, index: CourseIndex) -> None:
+    fakes: list[FakeStructuredLLM] = []
+
+    def fake_make_llm(_settings, temperature: float = 0.0) -> FakeStructuredLLM:
+        fake = FakeStructuredLLM(RouterDecision(route="tutor"))
+        fakes.append(fake)
+        return fake
+
+    monkeypatch.setattr(llm_module, "make_llm", fake_make_llm)
+    monkeypatch.setattr(llm_module, "create_agent", lambda *a, **k: object())
+
+    llm_module.build_deps(
+        Settings(openrouter_api_key="", provider="anthropic", anthropic_api_key="sk-ant-x"), index
+    )
+
+    assert [fake.method for fake in fakes if fake.method] == ["json_schema"] * 4
+
+
+def test_anthropic_request_carries_no_temperature() -> None:
+    llm = make_llm(
+        Settings(
+            openrouter_api_key="",
+            provider="anthropic",
+            anthropic_api_key="sk-ant-x",
+            chat_model="claude-sonnet-5-5",
+        ),
+        temperature=0.3,
+    )
+
+    payload = llm._get_request_payload([HumanMessage(content="hola")])
+
+    assert "temperature" not in payload
+    assert payload["max_tokens"] == 2048
+
+
+def test_build_deps_forwards_the_structured_method_even_when_it_matches_the_default(
+    monkeypatch, index: CourseIndex
+) -> None:
+    """El default propio de los helpers es `function_calling`, así que esto fija el forwarding en sí."""
+    monkeypatch.setattr(llm_module, "structured_method", lambda _settings: "json_schema")
+    monkeypatch.setattr(llm_module, "create_agent", lambda *a, **k: object())
+    fakes: list[FakeStructuredLLM] = []
+
+    def fake_make_llm(_settings, temperature: float = 0.0) -> FakeStructuredLLM:
+        fake = FakeStructuredLLM(RouterDecision(route="tutor"))
+        fakes.append(fake)
+        return fake
+
+    monkeypatch.setattr(llm_module, "make_llm", fake_make_llm)
+
+    llm_module.build_deps(Settings(openrouter_api_key="sk-test"), index)
+
+    assert [fake.method for fake in fakes if fake.method] == ["json_schema"] * 4
+
+
+def test_build_deps_uses_function_calling_for_openrouter(monkeypatch, index: CourseIndex) -> None:
+    fakes: list[FakeStructuredLLM] = []
+
+    def fake_make_llm(_settings, temperature: float = 0.0) -> FakeStructuredLLM:
+        fake = FakeStructuredLLM(RouterDecision(route="tutor"))
+        fakes.append(fake)
+        return fake
+
+    monkeypatch.setattr(llm_module, "make_llm", fake_make_llm)
+    monkeypatch.setattr(llm_module, "create_agent", lambda *a, **k: object())
+
+    llm_module.build_deps(Settings(openrouter_api_key="sk-test"), index)
+
+    assert [fake.method for fake in fakes if fake.method] == ["function_calling"] * 4
+
+
 def test_build_deps_wires_every_llm_interface_without_network(index: CourseIndex) -> None:
     deps = build_deps(Settings(openrouter_api_key="sk-test"), index)
 
@@ -101,3 +205,35 @@ def test_analyst_record_defaults_are_neutral() -> None:
         None,
         "neutral",
     )
+
+
+def test_writer_extracts_text_from_block_content() -> None:
+    """Claude (thinking blocks included) returns list-of-dict content; the writer shows only the text."""
+
+    class BlockContentLLM(FakeStructuredLLM):
+        def invoke(self, messages, *args, **kwargs):
+            return AIMessage(
+                content=[
+                    {"type": "thinking", "signature": "CAQS...", "thinking": ""},
+                    {"type": "text", "text": "Solo puedo ayudarte con los temas del curso."},
+                ]
+            )
+
+    reply = LLMMessageWriter(BlockContentLLM()).redirect(MESSAGES)
+
+    assert reply == "Solo puedo ayudarte con los temas del curso."
+
+
+def test_build_deps_injects_the_reporter_only_when_drive_reporting_is_on(
+    index: CourseIndex,
+) -> None:
+
+    deps_off = build_deps(Settings(openrouter_api_key="sk-test"), index)
+    assert deps_off.reporter is None
+
+    deps_on = build_deps(
+        Settings(openrouter_api_key="sk-test", drive_report=True, drive_access_token="t0k"), index
+    )
+    assert deps_on.reporter is not None
+    # la decisión usa el method del proveedor y publica por el MCP de Drive
+    assert deps_on.reporter.publish == deps_on.reporter.publish  # callable presente

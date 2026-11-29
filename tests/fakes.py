@@ -1,4 +1,4 @@
-"""Deterministic test doubles shared across test modules."""
+"""Dobles de test deterministas compartidos entre módulos de test."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import re
 
 
 class HashingEmbedder:
-    """Bag-of-words hashing embedder: texts sharing words get similar vectors."""
+    """Embedder bolsa-de-palabras con hashing: textos que comparten palabras dan vectores similares."""
 
     def __init__(self, dims: int = 128) -> None:
         self.dims = dims
@@ -29,7 +29,7 @@ class HashingEmbedder:
 
 
 class FakeRouter:
-    """Returns queued RouterDecisions; fails the test when called with an empty queue."""
+    """Devuelve los RouterDecisions encolados; hace fallar el test si se lo llama con la cola vacía."""
 
     def __init__(self, *decisions) -> None:
         self.queue = list(decisions)
@@ -42,7 +42,7 @@ class FakeRouter:
 
 
 class FakeTutor:
-    """Stands in for the create_agent runnable: records inputs and appends a canned reply."""
+    """Hace de runnable de create_agent: registra los inputs y agrega una respuesta prefijada."""
 
     def __init__(self, reply: str = "tutor reply") -> None:
         self.reply = reply
@@ -102,7 +102,7 @@ class FakeExtractor:
 
 
 class FakeStructuredLLM:
-    """Chat-model double covering `with_structured_output` and plain `invoke`."""
+    """Chat-model doble que cubre `with_structured_output` y `invoke` plano."""
 
     def __init__(self, *outputs) -> None:
         self.outputs = list(outputs)
@@ -124,7 +124,7 @@ class FakeStructuredLLM:
 
 
 def tool_calling_model(*messages):
-    """GenericFakeChatModel that accepts `bind_tools`, for create_agent tests."""
+    """GenericFakeChatModel que acepta `bind_tools`, para los tests de create_agent."""
     from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 
     class ToolCallingFake(GenericFakeChatModel):
@@ -132,3 +132,39 @@ def tool_calling_model(*messages):
             return self
 
     return ToolCallingFake(messages=iter(messages))
+
+
+class FakeTranslator:
+    """Traduce deterministamente para los tests: agrega un sufijo visible."""
+
+    def __init__(self) -> None:
+        self.calls: list[str] = []
+
+    def translate(self, question: str, choices: list[str]) -> tuple[str, list[str]]:
+        self.calls.append(question)
+        return f"{question} (traducida)", [f"{choice} traducida" for choice in choices]
+
+
+class FailingTranslator:
+    def translate(self, question: str, choices: list[str]) -> tuple[str, list[str]]:
+        raise RuntimeError("translation service down")
+
+
+class FakeReporter:
+    """Doble del TeacherReporter: decisión fija y publicación registrada."""
+
+    def __init__(self, should: bool = True) -> None:
+        self.should = should
+        self.published: list[str] = []
+
+    def should_update(self, messages, exam_result, recommended) -> bool:
+        return self.should
+
+    def publish(self, markdown: str) -> str:
+        self.published.append(markdown)
+        return "drive-file-id-1"
+
+
+class RaisingReporter(FakeReporter):
+    def publish(self, markdown: str) -> str:
+        raise RuntimeError("gwscli not found")

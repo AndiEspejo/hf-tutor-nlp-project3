@@ -1,1 +1,1 @@
-"""Offline evaluations of the tutor."""
+"""Evaluaciones offline del tutor."""

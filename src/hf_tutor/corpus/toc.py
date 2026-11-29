@@ -1,4 +1,4 @@
-"""Parse a course `_toctree.yml` into ordered lessons."""
+"""Parsea el `_toctree.yml` de un curso en lecciones ordenadas."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import yaml
 
 from hf_tutor.corpus.sources import CourseSource
 
-# Live sessions and event announcements are not course content.
+# Las sesiones en vivo y los avisos de eventos no son contenido del curso.
 SKIPPED_PREFIXES = ("communication/", "events/")
 POSITIONS_PER_COURSE = 10_000
 

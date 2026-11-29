@@ -1,4 +1,4 @@
-"""Multi-agent RAG tutor over the Hugging Face Agents and NLP/LLM courses."""
+"""Tutor RAG multiagente sobre los cursos Agents y NLP/LLM de Hugging Face."""
 
 
 def main() -> None:

@@ -1,4 +1,4 @@
-"""Teacher-facing analytics: one SQLite event per chat turn, plus query helpers for the teacher panel."""
+"""Analítica orientada al docente: un evento SQLite por turno de chat, más queries para el panel docente."""
 
 from __future__ import annotations
 
@@ -145,6 +145,53 @@ class AnalyticsStore:
             for event in self.events(student_id)
             for lesson in event["recommended"]
         ]
+
+    def report_markdown(self) -> str:
+        """Reporte markdown del docente (español) sobre las cuatro queries existentes."""
+        lines = ["# Reporte del docente", "", f"Generado: {self._clock()}", ""]
+        lines += ["## Actividad por estudiante", ""]
+        per_student = self.events_per_student()
+        if not per_student:
+            lines.append("Todavía no hay actividad de estudiantes.")
+            return "\n".join(lines) + "\n"
+        lines += ["| Estudiante | Eventos | Última actividad |", "|---|---|---|"]
+        lines += [
+            f"| {row['student_id']} | {row['events']} | {row['last_seen']} |" for row in per_student
+        ]
+
+        confusion = self.confusion_by_topic()
+        lines += ["", "## Confusión por tema", "", "| Tema | Confusiones |", "|---|---|"]
+        lines += [f"| {row['topic']} | {row['confusions']} |" for row in confusion] or [
+            "Todavía no hay temas con confusión."
+        ]
+
+        exams = self.exam_accuracy_by_topic()
+        lines += [
+            "",
+            "## Precisión en exámenes por tema",
+            "",
+            "| Tema | Intentos | Aciertos | Precisión |",
+            "|---|---|---|---|",
+        ]
+        lines += [
+            f"| {row['topic']} | {row['attempts']} | {row['correct']} | {row['accuracy']:.0%} |"
+            for row in exams
+        ] or ["Todavía no hay exámenes calificados."]
+
+        recommendations = self.recommendations()
+        lines += ["", "## Recomendaciones entregadas", ""]
+        lines += [
+            f"- {row['student_id']} — [{row['title']}]({row['url']}) ({row['topic'] or 'sin tema'})"
+            for row in recommendations
+        ] or ["Todavía no hay recomendaciones."]
+
+        misconceptions = self.recent_misconceptions()
+        lines += ["", "## Errores conceptuales recientes", ""]
+        lines += [
+            f"- {row['student_id']} ({row['topic'] or 'sin tema'}): {row['misconception']}"
+            for row in misconceptions
+        ] or ["Todavía no hay errores conceptuales registrados."]
+        return "\n".join(lines) + "\n"
 
 
 def _event(row: sqlite3.Row) -> dict[str, Any]:

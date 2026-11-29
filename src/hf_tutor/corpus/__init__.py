@@ -1,1 +1,1 @@
-"""Course corpus: fetching, parsing, cleaning, chunking, and indexing."""
+"""Corpus del curso: descarga, parsing, limpieza, chunking e indexado."""

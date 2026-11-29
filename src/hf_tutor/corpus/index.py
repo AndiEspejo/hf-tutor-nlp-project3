@@ -1,4 +1,4 @@
-"""Persistent vector index of course chunks (Chroma, cosine similarity)."""
+"""Índice vectorial persistente de chunks del curso (Chroma, similitud coseno)."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ class CourseIndex:
         return self._collection().count()
 
     def rebuild(self, chunks: list[Chunk]) -> int:
-        """Replace the whole index with `chunks`; returns how many were indexed."""
+        """Reemplaza todo el índice con `chunks`; devuelve cuántos se indexaron."""
         if COLLECTION in [c.name for c in self._client.list_collections()]:
             self._client.delete_collection(COLLECTION)
         collection = self._collection()
@@ -96,7 +96,7 @@ class CourseIndex:
     def search_lessons(
         self, query: str, k: int = 3, course: str | None = None, before_position: int | None = None
     ) -> list[SearchHit]:
-        """Best-scoring chunk per lesson, for recommending whole lessons."""
+        """El chunk con mejor puntaje por lección, para recomendar lecciones completas."""
         best: dict[str, SearchHit] = {}
         for hit in self.search(query, k=k * 5, course=course, before_position=before_position):
             key = f"{hit.chunk.course}:{hit.chunk.local}"

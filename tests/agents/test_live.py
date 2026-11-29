@@ -6,7 +6,7 @@ from hf_tutor.corpus.embeddings import SentenceTransformerEmbedder
 
 
 @pytest.mark.live
-def test_one_real_turn_through_openrouter(tmp_path) -> None:
+def test_one_real_turn_through_the_configured_provider(tmp_path) -> None:
     settings = load_settings()
     embedder = SentenceTransformerEmbedder(settings.embedding_model)
 

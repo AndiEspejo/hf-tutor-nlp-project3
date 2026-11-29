@@ -15,11 +15,11 @@ from hf_tutor.corpus.index import CourseIndex
 from tests.fakes import FakeExtractor, FakeMapper, FakeRouter, FakeTutor, FakeWriter
 
 QUESTION_1 = (
-    "Question: What does the attention mechanism do?\n\n"
+    "Pregunta: What does the attention mechanism do?\n\n"
     "A) Compresses the vocabulary\n"
     "B) Weighs how relevant each token is to the others\n"
     "C) Stores the weights on disk\n\n"
-    "Reply with the letter of your answer."
+    "Responde con la letra de tu respuesta."
 )
 
 
@@ -38,8 +38,9 @@ class Harness:
         mapper=None,
         extractor=None,
         checkpointer=None,
-        language="en",
         writer=None,
+        translator=None,
+        reporter=None,
     ):
         self.router = router or FakeRouter()
         self.tutor = FakeTutor()
@@ -53,10 +54,10 @@ class Harness:
             mapper=self.mapper,
             writer=self.writer,
             analyst=self.extractor,
+            translator=translator,
+            reporter=reporter,
         )
-        self.graph = build_graph(
-            deps, index, quizzes, store, checkpointer=checkpointer or InMemorySaver(), language=language
-        )
+        self.graph = build_graph(deps, index, quizzes, store, checkpointer=checkpointer or InMemorySaver())
 
     def say(self, text: str, thread: str = "t1", student: str = "ana") -> dict:
         return self.graph.invoke(
@@ -186,7 +187,7 @@ def test_recommend_with_no_matching_material_says_so_without_the_writer(make, tm
 
     assert (
         state["messages"][-1].content
-        == "I couldn't find earlier material for this topic; let's keep going with the current lesson."
+        == "No encontré material previo sobre este tema; sigamos con la lección actual."
     )
     assert state["recommended"] == []
     assert h.writer.intro_calls == []
@@ -244,7 +245,7 @@ def test_multi_answer_questions_say_select_all(make) -> None:
     state = h.say("exam on tokenizers please")
 
     assert state["messages"][-1].content.endswith(
-        "Reply with the letters of all correct answers (select all that apply)."
+        "Responde con las letras de todas las respuestas correctas (selecciona todas las que apliquen)."
     )
     assert state["exam"]["correct"] == [0, 2]
 
@@ -278,7 +279,7 @@ def test_exam_without_questions_says_so(tmp_path: Path, index: CourseIndex, stor
 
     assert (
         state["messages"][-1].content
-        == "There are no exam questions available yet; run `hf-tutor ingest` first."
+        == "Todavía no hay preguntas de examen disponibles; ejecuta `hf-tutor ingest` primero."
     )
     assert state["exam"] is None
 
@@ -292,7 +293,9 @@ def test_correct_letter_is_graded_with_gold_feedback_and_skips_the_router(make) 
 
     state = h.say("b")
 
-    assert state["messages"][-1].content == "Correct!\n\nB) Right: attention scores token relevance."
+    assert state["messages"][-1].content == (
+        "¡Correcto!\n\nExplicación del curso (en inglés):\nB) Right: attention scores token relevance."
+    )
     assert state["route"] == "exam_grade"
     assert state["exam"] is None
     assert state["exam_result"] == {"quiz_id": "llm-course:chapter1/7:0", "correct": True}
@@ -315,8 +318,9 @@ def test_wrong_answer_shows_feedback_for_the_choice_and_the_right_answer_and_add
     state = h.say("A")
 
     assert state["messages"][-1].content == (
-        "Not quite.\n\nA) Attention does not touch the vocabulary.\n\n"
-        "Correct answer: B\nB) Right: attention scores token relevance."
+        "No del todo.\n\nExplicación del curso (en inglés):\n"
+        "A) Attention does not touch the vocabulary.\n\n"
+        "Respuesta correcta: B\nB) Right: attention scores token relevance."
     )
     assert state["struggle"] == 1
     assert state["exam_result"]["correct"] is False
@@ -341,7 +345,8 @@ def test_multi_answer_letters_are_graded_as_a_set(make) -> None:
     state = h.say("A y C")
 
     assert state["messages"][-1].content == (
-        "Correct!\n\nA) Normalization cleans the text first.\n"
+        "¡Correcto!\n\nExplicación del curso (en inglés):\n"
+        "A) Normalization cleans the text first.\n"
         "C) Splitting into words happens before the model."
     )
     assert state["exam_result"]["correct"] is True
@@ -354,8 +359,9 @@ def test_partial_multi_answer_is_wrong_and_reveals_the_missing_choice(make) -> N
     state = h.say("a")
 
     assert state["messages"][-1].content == (
-        "Not quite.\n\nA) Normalization cleans the text first.\n\n"
-        "Correct answer: A, C\nC) Splitting into words happens before the model."
+        "No del todo.\n\nExplicación del curso (en inglés):\n"
+        "A) Normalization cleans the text first.\n\n"
+        "Respuesta correcta: A, C\nC) Splitting into words happens before the model."
     )
     assert state["struggle"] == 1
 
@@ -377,7 +383,7 @@ def test_free_text_answers_are_mapped_by_the_llm(make) -> None:
             "text": "it scores how relevant tokens are",
         }
     ]
-    assert state["messages"][-1].content.startswith("Correct!")
+    assert state["messages"][-1].content.startswith("¡Correcto!")
 
 
 def test_an_unmappable_answer_asks_again_and_keeps_the_exam_open(make) -> None:
@@ -387,8 +393,8 @@ def test_an_unmappable_answer_asks_again_and_keeps_the_exam_open(make) -> None:
     for text in ["hmm no idea", "something odd"]:
         state = h.say(text)
         assert state["messages"][-1].content == (
-            "I couldn't tell which option you chose. "
-            'Reply with a letter (A-C), or say "skip" to leave this question.'
+            "No pude saber qué opción elegiste. "
+            'Responde con una letra (A-C) o escribe "saltar" para dejar esta pregunta.'
         )
         assert state["exam"]["awaiting_answer"] is True
         assert state["struggle"] == 0
@@ -403,7 +409,7 @@ def test_skip_closes_the_exam_without_grading(make, text: str) -> None:
 
     state = h.say(text)
 
-    assert state["messages"][-1].content == "Okay, skipping this question."
+    assert state["messages"][-1].content == "De acuerdo, omitimos esta pregunta."
     assert state["exam"] is None
     assert state["exam_result"] is None
     assert state["struggle"] == 0
@@ -483,28 +489,8 @@ def test_conversations_resume_from_the_sqlite_checkpoint(tmp_path: Path, index, 
     assert state["student_id"] == "ana"
 
 
-def test_scaffolding_defaults_to_spanish_when_no_language_is_given(
-    index: CourseIndex, quizzes: QuizBank, store: AnalyticsStore
-) -> None:
-    deps = Deps(
-        router=FakeRouter(decision("exam", "attention mechanism")),
-        tutor=FakeTutor(),
-        mapper=FakeMapper(),
-        writer=FakeWriter(),
-        analyst=FakeExtractor(),
-    )
-    graph = build_graph(deps, index, quizzes, store, checkpointer=InMemorySaver())
-
-    state = graph.invoke(
-        {"messages": [HumanMessage(content="examen")], "student_id": "ana"},
-        {"configurable": {"thread_id": "t"}},
-    )
-
-    assert state["messages"][-1].content.startswith("Pregunta: What does the attention mechanism do?")
-
-
-def test_spanish_exam_scaffolding_localizes_labels_and_marks_gold_explanations_as_english(make) -> None:
-    h = make(router=FakeRouter(decision("exam", "attention mechanism")), language="es")
+def test_exam_scaffolding_labels_the_gold_explanations_as_english(make) -> None:
+    h = make(router=FakeRouter(decision("exam", "attention mechanism")))
 
     asked = h.say("quiero un examen")["messages"][-1].content
     graded = h.say("A")["messages"][-1].content
@@ -523,8 +509,8 @@ def test_spanish_exam_scaffolding_localizes_labels_and_marks_gold_explanations_a
     )
 
 
-def test_spanish_correct_feedback_and_multi_answer_instruction(make) -> None:
-    h = make(router=FakeRouter(decision("exam", "tokenizers")), language="es")
+def test_correct_feedback_and_multi_answer_instruction(make) -> None:
+    h = make(router=FakeRouter(decision("exam", "tokenizers")))
 
     asked = h.say("examen de tokenizers")["messages"][-1].content
     graded = h.say("A y C")["messages"][-1].content
@@ -539,8 +525,8 @@ def test_spanish_correct_feedback_and_multi_answer_instruction(make) -> None:
     )
 
 
-def test_spanish_clarification_skip_and_empty_states(make, tmp_path, index, store) -> None:
-    h = make(router=FakeRouter(decision("exam", "attention mechanism")), mapper=FakeMapper([]), language="es")
+def test_clarification_skip_and_empty_states(make, tmp_path, index, store) -> None:
+    h = make(router=FakeRouter(decision("exam", "attention mechanism")), mapper=FakeMapper([]))
     h.say("examen")
 
     unclear = h.say("ni idea")["messages"][-1].content
@@ -557,7 +543,6 @@ def test_spanish_clarification_skip_and_empty_states(make, tmp_path, index, stor
         QuizBank([]),
         store,
         router=FakeRouter(decision("exam", "attention"), decision("recommend", "x")),
-        language="es",
     )
     assert empty.say("examen")["messages"][-1].content == (
         "Todavía no hay preguntas de examen disponibles; ejecuta `hf-tutor ingest` primero."
@@ -567,46 +552,112 @@ def test_spanish_clarification_skip_and_empty_states(make, tmp_path, index, stor
         QuizBank([]),
         AnalyticsStore(tmp_path / "x.sqlite"),
         router=FakeRouter(decision("recommend", "x")),
-        language="es",
     )
     assert no_material.say("ayuda")["messages"][-1].content == (
         "No encontré material previo sobre este tema; sigamos con la lección actual."
     )
 
 
-def test_saltar_also_skips_in_english(make) -> None:
+def test_saltar_also_skips_the_exam(make) -> None:
     h = make(router=FakeRouter(decision("exam", "attention mechanism")))
     h.say("quiz me")
 
     state = h.say("saltar")
 
-    assert state["messages"][-1].content == "Okay, skipping this question."
+    assert state["messages"][-1].content == "De acuerdo, omitimos esta pregunta."
     assert state["exam"] is None
 
 
-@pytest.mark.parametrize(
-    ("language", "expected"),
-    [
-        (
-            "es",
-            "Solo puedo ayudarte con los temas de los cursos de Hugging Face (NLP/LLM y Agents); "
-            "¿sobre cuál quieres aprender?",
-        ),
-        (
-            "en",
-            "I can only help with the Hugging Face NLP/LLM and Agents course topics; "
-            "which one would you like to learn about?",
-        ),
-    ],
-)
 @pytest.mark.parametrize("failure", ["error", "blank"])
-def test_off_topic_uses_the_localized_fallback_when_the_writer_fails(
-    make, language: str, expected: str, failure: str
-) -> None:
+def test_off_topic_uses_the_spanish_fallback_when_the_writer_fails(make, failure: str) -> None:
     writer = FakeWriter(redirect_error=RuntimeError("llm down")) if failure == "error" else FakeWriter("  ")
-    h = make(router=FakeRouter(decision("off_topic", "football")), language=language, writer=writer)
+    h = make(router=FakeRouter(decision("off_topic", "football")), writer=writer)
 
     state = h.say("who won the match?")
 
-    assert state["messages"][-1].content == expected
+    assert state["messages"][-1].content == (
+        "Solo puedo ayudarte con los temas de los cursos de Hugging Face (NLP/LLM y Agents); "
+        "¿sobre cuál quieres aprender?"
+    )
     assert h.store.events()[-1]["route"] == "off_topic"
+    assert h.store.events()[-1]["route"] == "off_topic"
+
+
+def test_exam_ask_translates_the_question_and_choices_once(make) -> None:
+    from tests.fakes import FakeTranslator
+
+    translator = FakeTranslator()
+    h = make(router=FakeRouter(decision("exam", "attention mechanism")), translator=translator)
+
+    state = h.say("quiz me on attention")
+
+    assert state["messages"][-1].content == (
+        "Pregunta: What does the attention mechanism do? (traducida)\n\n"
+        "A) Compresses the vocabulary traducida\n"
+        "B) Weighs how relevant each token is to the others traducida\n"
+        "C) Stores the weights on disk traducida\n\n"
+        "Responde con la letra de tu respuesta."
+    )
+    exam = state["exam"]
+    assert exam["question"] == "What does the attention mechanism do? (traducida)"
+    assert [c["text"] for c in exam["choices"]] == [
+        "Compresses the vocabulary traducida",
+        "Weighs how relevant each token is to the others traducida",
+        "Stores the weights on disk traducida",
+    ]
+    assert exam["correct"] == [1]  # las letras no cambian: se sigue calificando igual
+    assert translator.calls == ["What does the attention mechanism do?"]
+
+
+def test_exam_ask_falls_back_to_english_when_translation_fails(make) -> None:
+    from tests.fakes import FailingTranslator
+
+    h = make(router=FakeRouter(decision("exam", "attention mechanism")), translator=FailingTranslator())
+
+    state = h.say("quiz me on attention")
+
+    assert state["messages"][-1].content == QUESTION_1  # la pregunta original, sin traducir
+    assert state["exam"]["question"] == "What does the attention mechanism do?"
+
+
+
+def test_the_reporter_publishes_when_the_decider_says_yes(make) -> None:
+    from tests.fakes import FakeReporter
+
+    reporter = FakeReporter(should=True)
+    h = make(
+        router=FakeRouter(decision("exam", "attention mechanism")),
+        reporter=reporter,
+    )
+
+    h.say("quiz me")
+    h.say("b")  # termina el examen y el decidor quiere empujar
+
+    assert reporter.published  # hubo al menos una publicación
+    published = reporter.published[-1]
+    assert "attention" in published.lower()
+    assert "## Actividad por estudiante" in published
+
+
+def test_the_reporter_stays_silent_when_the_decider_drops_it(make) -> None:
+    from tests.fakes import FakeReporter
+
+    reporter = FakeReporter(should=False)
+    h = make(router=FakeRouter(decision("tutor", "attention")), reporter=reporter)
+
+    state = h.say("what is attention?")
+
+    assert reporter.published == []
+    assert state["messages"][-1].content == "tutor reply"  # el turno del estudiante no cambia
+
+
+def test_a_failing_reporter_never_breaks_the_student_turn(make) -> None:
+    from tests.fakes import RaisingReporter
+
+    h = make(router=FakeRouter(decision("tutor", "attention")), reporter=RaisingReporter())
+
+    state = h.say("what is attention?")
+
+    assert state["messages"][-1].content == "tutor reply"
+    (event,) = h.store.events()
+    assert event["route"] == "tutor"  # el evento del analista se registró igual

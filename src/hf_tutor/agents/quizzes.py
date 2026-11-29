@@ -1,4 +1,4 @@
-"""Gold quiz questions extracted from the course pages (data/quizzes.jsonl)."""
+"""Preguntas gold extraídas de las páginas del curso (data/quizzes.jsonl)."""
 
 from __future__ import annotations
 
@@ -37,14 +37,14 @@ class QuizBank:
 
     @classmethod
     def load(cls, path: Path) -> QuizBank:
-        """Read the pipeline's JSONL; a missing file gives an empty bank."""
+        """Lee el JSONL del pipeline; un archivo ausente da un banco vacío."""
         if not path.exists():
             return cls([])
         lines = path.read_text(encoding="utf-8").splitlines()
         return cls([Quiz.from_record(json.loads(line)) for line in lines if line.strip()])
 
     def pick(self, position: int | None, exclude: set[str]) -> Quiz | None:
-        """The unasked quiz nearest to `position` (the first one without a position)."""
+        """El quiz sin usar más cercano a `position` (la primera sin posición)."""
         pool = [q for q in self.items if q.id not in exclude] or self.items
         if not pool:
             return None

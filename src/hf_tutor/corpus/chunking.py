@@ -1,4 +1,4 @@
-"""Heading-aware markdown chunking that never splits a code block."""
+"""Chunking de markdown consciente de los encabezados que nunca parte un bloque de código."""
 
 from __future__ import annotations
 
@@ -22,10 +22,11 @@ class _Section:
 
 
 def chunk_markdown(text: str, max_chars: int = 1500, overlap: int = 1) -> list[TextChunk]:
-    """Split by headings, then pack each section's blocks into chunks of at most `max_chars`.
+    """Divide por encabezados y luego empaqueta los bloques de cada sección en chunks de
+    a lo sumo `max_chars`.
 
-    A single block longer than `max_chars` (typically a code block) becomes its own chunk.
-    `overlap` is the number of trailing blocks repeated at the start of the next chunk.
+    Un bloque único más largo que `max_chars` (típicamente un bloque de código) se vuelve su propio
+    chunk. `overlap` es la cantidad de bloques finales que se repiten al inicio del chunk siguiente.
     """
     chunks: list[TextChunk] = []
     for section in _sections(text):
@@ -60,7 +61,7 @@ def _sections(text: str) -> list[_Section]:
 
 
 def _blocks(lines: list[str]) -> list[str]:
-    """Paragraphs separated by blank lines; a fenced code block is always one block."""
+    """Párrafos separados por líneas en blanco; un bloque de código cercado es siempre un bloque."""
     blocks: list[str] = []
     current: list[str] = []
     in_code = False

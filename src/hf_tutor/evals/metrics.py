@@ -1,4 +1,4 @@
-"""Pure retrieval metrics over rank-ordered relevance flags."""
+"""Métricas de recuperación puras sobre flags de relevancia ordenados por rank."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class QueryOutcome:
-    """One evaluated query: `relevant[i]` says whether the chunk retrieved at rank i + 1 is relevant."""
+    """Una consulta evaluada: `relevant[i]` indica si el chunk recuperado en el rank i + 1 es relevante."""
 
     id: str
     course: str
@@ -16,7 +16,7 @@ class QueryOutcome:
 
 
 def first_relevant_rank(relevant: Sequence[bool]) -> int | None:
-    """1-based rank of the first relevant chunk, or None when there is none."""
+    """Rank (desde 1) del primer chunk relevante, o None cuando no hay."""
     for rank, is_relevant in enumerate(relevant, start=1):
         if is_relevant:
             return rank
@@ -33,13 +33,14 @@ def reciprocal_rank_at_k(relevant: Sequence[bool], k: int) -> float:
 
 
 def precision_at_k(relevant: Sequence[bool], k: int) -> float:
-    """Share of relevant chunks among the top-k retrieved (fewer than k when the index returns fewer)."""
+    """Proporción de chunks relevantes entre los top-k recuperados (menos de k cuando
+    el índice devuelve menos)."""
     top = relevant[:k]
     return sum(top) / len(top) if top else 0.0
 
 
 def summarize(outcomes: Sequence[QueryOutcome], ks: Sequence[int]) -> dict:
-    """Mean hit, MRR, and precision per cutoff, plus the number of queries with no relevant hit."""
+    """Hit medio, MRR y precisión por cutoff, más la cantidad de consultas sin hit relevante."""
     at_k = {}
     for k in ks:
         count = len(outcomes)

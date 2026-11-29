@@ -1,7 +1,8 @@
-"""Retrieval evaluation: quiz questions as queries, unit-level relevance, no LLM.
+"""Evaluación de recuperación: preguntas de quiz como consultas, relevancia a nivel de unidad, sin LLM.
 
-Relevance is approximate: a retrieved chunk counts as relevant when it belongs to the quiz's course and
-unit. Quiz pages are not indexed, so a hit is always content from the unit the question was written for.
+La relevancia es aproximada: un chunk recuperado cuenta como relevante cuando pertenece al curso y la
+unidad del quiz. Las páginas de quiz no están indexadas, así que un hit siempre es contenido de la
+unidad para la que se escribió la pregunta.
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ ERRORS_HEADER = ["quiz_id", "course", "unit", "question", "first_relevant_rank",
 
 
 class EvalError(RuntimeError):
-    """Raised when the evaluation cannot run because its inputs are missing."""
+    """Se lanza cuando la evaluación no puede correr porque faltan sus entradas."""
 
 
 @dataclass(frozen=True)
@@ -61,7 +62,8 @@ def run_retrieval_eval(
     k: int = 5,
     results_dir: Path = Path("evals/results"),
 ) -> RetrievalEvalReport:
-    """Evaluate `model` (default: the configured one) on every quiz question and write the result files."""
+    """Evalúa `model` (por defecto, el configurado) sobre cada pregunta de quiz y escribe
+    los archivos de resultado."""
     model = model or settings.embedding_model
     quizzes = _load_quizzes(settings.data_dir / "quizzes.jsonl")
     index = _open_index(settings, model, embedder_factory(model))
@@ -101,7 +103,7 @@ def run_retrieval_eval(
 
 
 def format_report(report: RetrievalEvalReport) -> str:
-    """Plain-text metric tables: overall and per course, one row per cutoff."""
+    """Tablas de métricas en texto plano: general y por curso, una fila por cutoff."""
     lines = [f"Retrieval eval: {report.model} ({report.dataset_size} quiz questions)"]
     sections = [("overall", report.metrics["overall"]), *report.metrics["per_course"].items()]
     for name, summary in sections:

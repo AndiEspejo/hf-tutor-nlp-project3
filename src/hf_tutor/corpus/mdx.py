@@ -1,4 +1,4 @@
-"""Turn the courses' MDX pages into plain markdown and extract their quiz questions."""
+"""Convierte las páginas MDX de los cursos en markdown plano y extrae sus preguntas de quiz."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ FIELD = re.compile(r"\b(text|explain|correct)\s*:\s*(\"(?:[^\"\\]|\\.)*\"|true|f
 
 
 def clean_mdx(text: str) -> str:
-    """Strip MDX components, HTML, and doc-builder markup while keeping prose and code blocks."""
+    """Elimina componentes MDX, HTML y markup de doc-builder conservando la prosa y los bloques de código."""
     parts = FENCE.split(text)
     cleaned = [part if FENCE.fullmatch(part) else _clean_prose(part) for part in parts]
     return BLANK_RUNS.sub("\n\n", "".join(cleaned)).strip()
@@ -54,7 +54,7 @@ class QuizQuestion:
 
 
 def parse_quiz(text: str) -> list[QuizQuestion]:
-    """Extract every `<Question>` block with the heading and context that precede it."""
+    """Extrae cada bloque `<Question>` con el encabezado y el contexto que lo preceden."""
     questions: list[QuizQuestion] = []
     cursor = 0
     for block in QUESTION_BLOCK.finditer(text):

@@ -1,4 +1,4 @@
-"""Narrow interfaces between the graph and the LLMs, so the graph logic runs offline with fakes."""
+"""Interfaces acotadas entre el grafo y los LLM, para que la lógica del grafo corra offline con fakes."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 
 class RouterDecision(BaseModel):
-    """What the supervisor LLM decides about the latest student message."""
+    """Lo que el LLM supervisor decide sobre el último mensaje del estudiante."""
 
     route: Literal["tutor", "exam", "recommend", "off_topic"] = Field(
         description="tutor: learn or ask about course content; exam: wants a quiz or exam question; "
@@ -21,7 +21,7 @@ class RouterDecision(BaseModel):
 
 
 class AnalystRecord(BaseModel):
-    """Per-turn extraction for the teacher."""
+    """Extracción por turno para el docente."""
 
     topic: str = Field(default="", description="Course topic discussed in this turn, in English")
     confusion: bool = Field(default=False, description="True if the student showed confusion")
@@ -31,7 +31,7 @@ class AnalystRecord(BaseModel):
 
 @dataclass(frozen=True)
 class TutorContext:
-    """Runtime context handed to the tutor agent; its tools read it."""
+    """Contexto de runtime entregado al agente tutor; sus tools lo leen."""
 
     topic_position: int | None = None
 
@@ -41,14 +41,15 @@ class Router(Protocol):
 
 
 class TutorAgent(Protocol):
-    """The `create_agent` runnable: `invoke({"messages": [...]}, context=TutorContext(...))`."""
+    """El runnable de `create_agent`: `invoke({"messages": [...]}, context=TutorContext(...))`."""
 
     def invoke(self, payload: dict[str, Any], *, context: TutorContext | None = None) -> dict[str, Any]: ...
 
 
 class AnswerMapper(Protocol):
     def map(self, question: str, choices: list[str], text: str) -> list[int]:
-        """Zero-based indices of the choices a free-text answer refers to (empty when unclear)."""
+        """Índices base-cero de las opciones a las que refiere una respuesta en texto libre
+    (vacío si no es claro)."""
 
 
 class MessageWriter(Protocol):
@@ -61,6 +62,25 @@ class AnalystExtractor(Protocol):
     def extract(self, messages: list[BaseMessage]) -> AnalystRecord: ...
 
 
+class QuestionTranslator(Protocol):
+    """Traduce la pregunta y sus opciones al español; se llama una vez por pregunta presentada."""
+
+    def translate(self, question: str, choices: list[str]) -> tuple[str, list[str]]: ...
+
+
+class TeacherReporter(Protocol):
+    """Reporte autónomo del docente: decide si el turno vale y publica el reporte en Drive."""
+
+    def should_update(
+        self,
+        messages: list[BaseMessage],
+        exam_result: dict[str, Any] | None,
+        recommended: list[dict[str, Any]],
+    ) -> bool: ...
+
+    def publish(self, markdown: str) -> str: ...
+
+
 @dataclass(frozen=True)
 class Deps:
     router: Router
@@ -68,3 +88,5 @@ class Deps:
     mapper: AnswerMapper
     writer: MessageWriter
     analyst: AnalystExtractor
+    translator: QuestionTranslator | None = None
+    reporter: TeacherReporter | None = None

@@ -1,4 +1,4 @@
-"""Local Hugging Face sentence embeddings."""
+"""Embeddings locales de Hugging Face (sentence-transformers)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,8 @@ class Embedder(Protocol):
 
 
 class SentenceTransformerEmbedder:
-    """Wraps a sentence-transformers model; adds the query/passage prefixes E5 models expect."""
+    """Encapsula un modelo de sentence-transformers; agrega los prefijos query/passage
+    que esperan los modelos E5."""
 
     def __init__(self, model_name: str, batch_size: int = 32, show_progress: bool = False) -> None:
         self.model_name = model_name

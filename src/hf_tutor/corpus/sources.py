@@ -1,4 +1,4 @@
-"""The public courses used as corpus and how to fetch them."""
+"""Los cursos públicos usados como corpus y cómo descargarlos."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ class CourseSource:
     repo: str
     content_dir: str
     url_base: str
-    # Curriculum rank: lower ranks are prerequisites of higher ones.
+    # Posición en el currículo: posiciones menores son prerrequisito de las mayores.
     rank: int
 
 
@@ -39,7 +39,7 @@ COURSES: dict[str, CourseSource] = {
 
 
 def fetch_course(source: CourseSource, raw_dir: Path) -> Path:
-    """Shallow, sparse clone of the course content; returns the English content directory."""
+    """Clon shallow y sparse del contenido del curso; devuelve el directorio de contenido en inglés."""
     repo_dir = raw_dir / source.id
     if not repo_dir.exists():
         raw_dir.mkdir(parents=True, exist_ok=True)
