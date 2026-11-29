@@ -91,6 +91,7 @@ def test_app_help_documents_the_port_and_the_requirements(capsys: pytest.Capture
     out = capsys.readouterr().out
     assert exit_info.value.code == 0
     assert "--port" in out and "OPENROUTER_API_KEY" in out and "Streamlit" in out
+    assert "HF_TUTOR_LANGUAGE" not in out
 
 
 def test_app_launches_streamlit_on_the_entry_script_with_the_port(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -113,7 +114,7 @@ def test_app_without_a_port_lets_streamlit_pick_its_default(monkeypatch: pytest.
     assert calls["argv"][2:] == HEADLESS_FLAGS
 
 
-# Headless skips Streamlit's first-run email prompt, which otherwise blocks startup.
+# Headless evita el prompt de email de primera ejecución de Streamlit, que si no bloquea el arranque.
 HEADLESS_FLAGS = ["--server.headless", "true", "--browser.gatherUsageStats", "false"]
 
 

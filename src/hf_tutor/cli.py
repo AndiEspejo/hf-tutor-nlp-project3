@@ -1,4 +1,4 @@
-"""Command-line entry point."""
+"""Punto de entrada de línea de comandos."""
 
 from __future__ import annotations
 
@@ -24,8 +24,9 @@ def build_parser() -> argparse.ArgumentParser:
     chat = commands.add_parser(
         "chat",
         help="chat with the tutor (Socratic mode, exam simulation, recommendations)",
-        description="Interactive chat with the multi-agent tutor. Needs OPENROUTER_API_KEY and a built index "
-        "(run `hf-tutor ingest` first). Type /exit to quit.",
+        description="Interactive chat with the multi-agent tutor. Needs the API key of the configured "
+        "provider (OPENROUTER_API_KEY by default; ANTHROPIC_API_KEY with HF_TUTOR_PROVIDER=anthropic) and a "
+        "built index (run `hf-tutor ingest` first). Type /exit to quit.",
     )
     chat.add_argument("--student", default="student", help="student id used for the teacher analytics")
     chat.add_argument("--thread", default=None, help="conversation id; reuse it to resume a conversation")
@@ -33,8 +34,9 @@ def build_parser() -> argparse.ArgumentParser:
         "app",
         help="open the Streamlit app (student chat and teacher panel)",
         description="Run the Streamlit app with a student chat page and a teacher panel. The student page "
-        "needs OPENROUTER_API_KEY and a built index (run `hf-tutor ingest` first); the teacher panel only "
-        "reads the analytics database. Set HF_TUTOR_LANGUAGE to es (default) or en.",
+        "needs the API key of the configured provider (OPENROUTER_API_KEY by default, or "
+        "ANTHROPIC_API_KEY with HF_TUTOR_PROVIDER=anthropic) and a built index (run `hf-tutor ingest` "
+        "first); the teacher panel only reads the analytics database.",
     )
     app.add_argument("--port", type=int, default=None, help="port for the Streamlit server (default: 8501)")
     evaluate = commands.add_parser(
@@ -58,6 +60,26 @@ def build_parser() -> argparse.ArgumentParser:
         help="compare another embedding model: builds a separate index under "
         "HF_TUTOR_DATA_DIR/eval_indexes/ from the raw course data (default: the configured model and index)",
     )
+
+    for name, help_text in (
+        ("router", "supervisor routing accuracy over the gold chat messages"),
+        ("mapper", "exam free-text answer mapping accuracy over the gold cases"),
+        ("socratic", "socratic quality via an LLM judge + citation faithfulness (needs the judge key)"),
+        ("stuck", "stuck-detection recall replaying the gold transcripts through the real graph"),
+    ):
+        sub = evals.add_parser(name, help=help_text, description=help_text)
+        sub.add_argument(
+            "--limit",
+            type=int,
+            default=None,
+            help="run only the first N gold cases (cost control; default: all)",
+        )
+        if name == "socratic":
+            sub.add_argument(
+                "--judge-model",
+                default=None,
+                help="override the judge model (default: an open model on OpenRouter; never the chat model)",
+            )
     return parser
 
 
@@ -71,7 +93,10 @@ def main(argv: list[str] | None = None) -> None:
     elif args.command == "app":
         _app(args.port)
     elif args.command == "eval":
-        _eval_retrieval(args.k, args.embedding_model)
+        if args.eval_command == "retrieval":
+            _eval_retrieval(args.k, args.embedding_model)
+        else:
+            _eval_llm(args.eval_command, args.limit, getattr(args, "judge_model", None))
     else:
         parser.print_help()
 
@@ -134,10 +159,94 @@ def _eval_retrieval(k: int, model: str | None) -> None:
     print(f"\nWrote {report.json_path} and {report.errors_path}")
 
 
+def _eval_llm(name: str, limit: int | None, judge_model: str | None) -> None:
+    """Evals con LLM real: router/mapper corren contra el chat model; socratic/stuck usan el grafo."""
+    from hf_tutor.config import ConfigError
+    from hf_tutor.evals import llm as llm_evals
+    from hf_tutor.evals.llm import DATASET_DIR
+    from hf_tutor.evals.llm_datasets import (
+        load_mapper_cases,
+        load_router_cases,
+        load_socratic_cases,
+        load_stuck_cases,
+    )
+    from hf_tutor.evals.llm_datasets import (
+        truncate as truncate_cases,
+    )
+
+    settings = load_settings()
+    try:
+        if name == "router":
+            cases = truncate_cases(load_router_cases(DATASET_DIR), limit)
+            report = _eval_router(settings, cases)
+        elif name == "mapper":
+            cases = truncate_cases(load_mapper_cases(DATASET_DIR), limit)
+            report = _eval_mapper(settings, cases)
+        elif name == "socratic":
+            cases = truncate_cases(load_socratic_cases(DATASET_DIR), limit)
+            report = _eval_socratic(settings, cases, judge_model)
+        elif name == "stuck":
+            cases = truncate_cases(load_stuck_cases(DATASET_DIR), limit)
+            report = _eval_stuck(settings, cases)
+        else:  # pragma: no cover - argparse restringe los valores
+            raise SystemExit(f"hf-tutor: unknown eval {name!r}")
+    except ConfigError as exc:
+        raise SystemExit(f"hf-tutor: {exc}") from exc
+    print(llm_evals.format_report(name, report))
+
+
+def _eval_router(settings, cases):
+    from hf_tutor.agents.llm import LLMRouter, make_llm, structured_method
+    from hf_tutor.evals import llm as llm_evals
+
+    router = LLMRouter(make_llm(settings), method=structured_method(settings))
+    return llm_evals.run_router_eval(cases, router)
+
+
+def _eval_mapper(settings, cases):
+    from hf_tutor.agents.llm import LLMAnswerMapper, make_llm, structured_method
+    from hf_tutor.evals import llm as llm_evals
+
+    mapper = LLMAnswerMapper(make_llm(settings), method=structured_method(settings))
+    return llm_evals.run_mapper_eval(cases, mapper)
+
+
+def _eval_socratic(settings, cases, judge_model):
+    from hf_tutor.agents.chat import build_chat_graph
+    from hf_tutor.corpus.embeddings import SentenceTransformerEmbedder
+    from hf_tutor.evals import llm as llm_evals
+    from hf_tutor.evals.llm_judge import GraphSocraticApp, LLMTutorJudge, build_judge_llm
+
+    graph, _store, close = build_chat_graph(settings, SentenceTransformerEmbedder(settings.embedding_model))
+    try:
+        judge = LLMTutorJudge(build_judge_llm(settings, judge_model), method="json_schema")
+        return llm_evals.run_socratic_eval(
+            cases,
+            GraphSocraticApp(graph),
+            judge,
+            lesson_urls=llm_evals.valid_lesson_urls(settings.data_dir / "lessons.json"),
+        )
+    finally:
+        close()
+
+
+def _eval_stuck(settings, cases):
+    from hf_tutor.agents.chat import build_chat_graph
+    from hf_tutor.corpus.embeddings import SentenceTransformerEmbedder
+    from hf_tutor.evals import llm as llm_evals
+    from hf_tutor.evals.llm_judge import GraphStuckReplayer
+
+    graph, _store, close = build_chat_graph(settings, SentenceTransformerEmbedder(settings.embedding_model))
+    try:
+        return llm_evals.run_stuck_eval(cases, GraphStuckReplayer(graph))
+    finally:
+        close()
+
+
 def _app(port: int | None) -> None:
     entry = Path(__file__).parent / "app" / "streamlit_app.py"
-    # Headless skips Streamlit's first-run email prompt, which otherwise blocks startup;
-    # the server still prints the local URL to open.
+    # Headless evita el prompt de email de primera ejecución de Streamlit, que si no bloquea el arranque;
+    # el servidor igual imprime la URL local para abrir.
     argv = ["run", str(entry), "--server.headless", "true", "--browser.gatherUsageStats", "false"]
     if port is not None:
         argv += ["--server.port", str(port)]
