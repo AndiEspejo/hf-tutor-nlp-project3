@@ -1,0 +1,4 @@
+id,stuck,final_route,recommended_at,error
+k1,True,tutor,,
+k2,False,tutor,,
+k3,True,tutor,3,

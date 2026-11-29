@@ -1,0 +1,16 @@
+{"id": "r1", "message": "¿Qué es un tokenizador y por qué importa?", "expected_route": "tutor"}
+{"id": "r2", "message": "Explícame cómo funciona la atención en un Transformer", "expected_route": "tutor"}
+{"id": "r3", "message": "¿Qué diferencia hay entre fine-tuning y feature extraction?", "expected_route": "tutor"}
+{"id": "r4", "message": "¿Cómo funcionan los agentes con herramientas en smolagents?", "expected_route": "tutor"}
+{"id": "r5", "message": "No entiendo nada de embeddings, ¿me lo explicas otra vez?", "expected_route": "tutor"}
+{"id": "r6", "message": "¿Qué es RAG y cuándo conviene usarlo?", "expected_route": "tutor"}
+{"id": "r7", "message": "Quiero hacer un examen sobre transformers", "expected_route": "exam"}
+{"id": "r8", "message": "Dame una pregunta de quiz sobre tokenizadores", "expected_route": "exam"}
+{"id": "r9", "message": "Hazme un test de la unidad de modelos Transformer", "expected_route": "exam"}
+{"id": "r10", "message": "Examéname de agentes", "expected_route": "exam"}
+{"id": "r11", "message": "¿Qué debería repasar del curso?", "expected_route": "recommend"}
+{"id": "r12", "message": "¿Qué lecciones anteriores me recomiendas estudiar?", "expected_route": "recommend"}
+{"id": "r13", "message": "Siento que estoy perdido, ¿qué material previo reviso?", "expected_route": "recommend"}
+{"id": "r14", "message": "¿Quién ganó el partido de ayer?", "expected_route": "off_topic"}
+{"id": "r15", "message": "¿Cuál es la receta del flan?", "expected_route": "off_topic"}
+{"id": "r16", "message": "Escribime un poema sobre robots", "expected_route": "off_topic"}

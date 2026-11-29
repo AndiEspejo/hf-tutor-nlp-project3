@@ -1,0 +1,9 @@
+{
+  "eval": "mapper",
+  "timestamp": "2026-11-29T19:11:37+00:00",
+  "cases": 7,
+  "errors": 0,
+  "accuracy": 1.0,
+  "letter_recall": 1.0,
+  "extra_letters": 0
+}

@@ -1,0 +1,5 @@
+{"id": "s1", "student_id": "eval-s1", "topic": "attention", "student_message": "¿Qué es el mecanismo de atención y por qué es importante?"}
+{"id": "s2", "student_id": "eval-s2", "topic": "tokenizers", "student_message": "¿Por qué no se puede tokenizar con caracteres sueltos nada más?"}
+{"id": "s3", "student_id": "eval-s3", "topic": "fine-tuning", "student_message": "¿Cuál es la diferencia entre preentrenar y hacer fine-tuning?"}
+{"id": "s4", "student_id": "eval-s4", "topic": "agents tools", "student_message": "¿Cómo decide un agente qué herramienta usar?"}
+{"id": "s5", "student_id": "eval-s5", "topic": "embeddings", "student_message": "¿Qué es un embedding y cómo se usa para búsqueda?"}

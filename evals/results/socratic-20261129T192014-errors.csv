@@ -1,0 +1,6 @@
+id,reply,score,did_not_hand_answer,asked_question,grounded,cited_valid_url,in_spanish,error
+s1,,0,False,False,False,False,False,"Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'messages: at least one message is required'}, 'request_id': 'req_011ChXm2ZYfZ2oBoKwT6wtS1'}"
+s2,,0,False,False,False,False,False,"Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'messages: at least one message is required'}, 'request_id': 'req_011ChXm3PMGVWunYGkJugfZ9'}"
+s3,,0,False,False,False,False,False,"Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'messages: at least one message is required'}, 'request_id': 'req_011ChXm49MvGWYGY2qVHhf4i'}"
+s4,,0,False,False,False,False,False,"Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'messages: at least one message is required'}, 'request_id': 'req_011ChXm4vjBc6Ev2obguoLHc'}"
+s5,,0,False,False,False,False,False,"Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'messages: at least one message is required'}, 'request_id': 'req_011ChXm5hidQwYjJJXj1jVwY'}"

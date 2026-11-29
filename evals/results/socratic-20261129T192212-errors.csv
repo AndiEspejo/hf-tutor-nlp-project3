@@ -1,0 +1,68 @@
+id,reply,score,did_not_hand_answer,asked_question,grounded,cited_valid_url,in_spanish,error
+s1,"Veo que mi pregunta anterior no ayudó, así que empiezo con una explicación más directa.
+
+**Qué es.** Según [Inference with LLMs](https://huggingface.co/learn/llm-course/chapter1/8), cuando el modelo predice el siguiente token, no todas las palabras pesan igual. En *""The capital of France is ...""*, las palabras ""France"" y ""capital"" son las decisivas para que salga ""Paris"". Esa capacidad de centrarse en la información relevante es la atención.
+
+La lección [How do Transformers work?](https://huggingface.co/learn/llm-course/chapter1/4) lo ilustra con una traducción inglés→francés. Para traducir ""like"" en *""You like this course""*, el modelo debe atender a ""You"", porque el verbo se conjuga según el sujeto. Para traducir ""this"", debe atender a ""course"", porque la traducción depende del género del sustantivo. El resto de la frase no ayuda en ninguno de los dos casos.
+
+**Por qué importa.** El curso da dos razones:
+- Es lo que le da al LLM la capacidad de entender el contexto y generar respuestas coherentes ([Inference with LLMs](https://huggingface.co/learn/llm-course/chapter1/8)).
+- La atención estándar tiene complejidad O(n²) respecto a la longitud de la secuencia. Con textos largos eso es un cuello de botella, y por eso existen variantes como la atención local de Longformer o la LSH de Reformer ([Transformer Architectures](https://huggingface.co/learn/llm-course/chapter1/6)).
+
+Ahora te toca razonar a ti. En el ejemplo de traducción, para cada palabra el modelo debe decidir a qué otras palabras mirar. Si cada palabra de una frase de *n* palabras se compara con todas las demás, **¿cuántas comparaciones se hacen en total y cómo crees que eso se relaciona con el O(n²) que menciona el curso?**",3,True,True,True,True,True,
+s2,"Parece que mi pregunta anterior no te ayudó, así que lo planteo de otra forma. Volví a revisar la lección [Tokenizers](https://huggingface.co/learn/llm-course/chapter2/4). Según ella, la tokenización por caracteres tiene dos ventajas: un vocabulario mucho más pequeño y muy pocos tokens desconocidos. Después señala dos problemas:
+
+1. **Significado.** Cada carácter suelto no significa mucho por sí solo, mientras que una palabra sí. Esto depende del idioma: en chino, un carácter lleva más información que una letra en un idioma latino.
+2. **Cantidad.** La lección empieza a hablar de otra consecuencia (""we'll end up with a…""), pero el fragmento que recuperé se corta ahí. Prefiero que la dedujeras tú y luego la contrastamos con la lección completa.
+
+Para llegar a esa segunda consecuencia, piensa en la palabra ""transformers"".
+
+- Con tokenización por palabras, esa palabra es **1 token**.
+- Con tokenización por caracteres, ¿cuántos tokens son?
+
+Si una frase de 10 palabras se convierte en cientos de tokens, ¿qué podría pasar con la longitud de las secuencias que el modelo tiene que procesar?",4,True,True,True,True,True,
+s3,"La definición que te di antes era correcta. La lección **How do Transformers work?**, sección ""Transfer Learning"", dice lo mismo:
+
+- **Preentrenar** es entrenar un modelo desde cero. Los pesos se inicializan al azar y el modelo parte sin conocimiento previo. Requiere un corpus muy grande y puede tardar semanas.
+- **Fine-tuning** es el entrenamiento que se hace *después* del preentrenamiento. Partes de un modelo preentrenado y lo entrenas más con un dataset específico de tu tarea.
+
+Fuente: https://huggingface.co/learn/llm-course/chapter1/4
+
+Hay un error en mi respuesta anterior. Dije que https://huggingface.co/learn/llm-course/chapter7/6 explicaba cuándo conviene preentrenar desde cero y cuándo hacer fine-tuning. No lo había consultado, así que no puedo asegurarlo y prefiero que no te fíes de ese enlace. Sí he confirmado que https://huggingface.co/learn/llm-course/chapter7/3 trata el caso de adaptar un modelo preentrenado a un dominio concreto, como contratos legales o artículos científicos. A eso se le llama *domain adaptation*.
+
+La lección también da tres razones por las que no se entrena desde cero para cada tarea. Te doy una pista: tienen que ver con *lo que el modelo ya sabe*, *la cantidad de datos* y *el coste en tiempo y recursos*.
+
+Imagina que tienes solo 2.000 reseñas etiquetadas. Según lo que acabas de leer, ¿qué crees que ""trae ya aprendido"" un modelo preentrenado en inglés que a un modelo inicializado al azar le faltaría?",4,True,True,True,True,True,
+s4,"Voy por partes. Según el curso, la decisión ocurre dentro del LLM, en el paso **Thought** de un ciclo con tres fases (Thought → Action → Observation). La describe [Understanding AI Agents through the Thought-Action-Observation Cycle](https://huggingface.co/learn/agents-course/unit1/agent-steps-and-structure):
+
+- **Thought**: el LLM razona qué paso toca. En el ejemplo del curso piensa algo como ""I have access to a tool that fetches weather data"".
+- **Action**: el agente emite una llamada a la herramienta elegida, con sus argumentos.
+- **Observation**: el modelo recibe el resultado y reflexiona sobre él.
+
+Para que el LLM pueda razonar así, el texto con el nombre, la descripción y los argumentos de cada herramienta se inyecta en el system prompt ([What are Tools?](https://huggingface.co/learn/agents-course/unit1/tools)). Ese texto es lo único que el modelo sabe de las herramientas.
+
+Ahora te toca a ti. Mira este fragmento de la lección:
+
+```
+Thought: I need to check the current weather for New York.
+{ ""action"": ""get_weather"", ""action_input"": { ""location"": ""New York"" } }
+```
+
+**¿Qué relación ves entre el texto de la descripción de la herramienta que está en el system prompt y el valor que aparece en `""action""`?**",4,True,True,True,True,True,
+s5,"Parece que mi respuesta anterior no te quedó clara, así que lo explico de otra forma, con el material del curso.
+
+**Embedding.** Un modelo basado en Transformers representa cada token de un texto como un *embedding vector*, es decir, una lista de números. Esos vectores se pueden combinar con *pooling* para obtener un solo vector de una oración, un párrafo o, a veces, un documento. En el ejemplo del curso, cada texto queda como un vector de 768 dimensiones.
+
+**Uso en búsqueda.** El curso lo llama *semantic search* y lo plantea así:
+1. Se calcula el embedding de cada documento del corpus y se guarda en una columna `embeddings`.
+2. Se calcula el embedding de la consulta con el mismo modelo.
+3. Se compara la consulta con los documentos con una métrica de similitud, como el producto punto, y se devuelven los de mayor coincidencia.
+4. Para que sea rápido, se crea un índice FAISS con `add_faiss_index(column=""embeddings"")`. Después, `get_nearest_examples(...)` devuelve los *k* mejores resultados.
+
+El curso dice que esto tiene ventajas frente a la búsqueda tradicional, que empareja palabras clave de la consulta con los documentos.
+
+Te hago una sola pregunta para que lo pienses. Si la consulta es «cómo arreglar un error al cargar un modelo» y un documento dice «falla al importar el checkpoint», sin palabras en común, ¿qué crees que haría cada método y por qué? Fíjate en qué información compara cada uno.
+
+Lecciones usadas:
+- https://huggingface.co/learn/llm-course/chapter5/6
+- https://huggingface.co/learn/llm-course/chapter1/5",2,False,True,True,True,True,

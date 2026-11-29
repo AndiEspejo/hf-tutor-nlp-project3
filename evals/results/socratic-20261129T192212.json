@@ -1,0 +1,13 @@
+{
+  "eval": "socratic",
+  "timestamp": "2026-11-29T19:22:12+00:00",
+  "cases": 5,
+  "errors": 0,
+  "mean_score": 3.4,
+  "faithfulness": 1.0,
+  "rate_did_not_hand_answer": 0.8,
+  "rate_asked_question": 1.0,
+  "rate_grounded": 1.0,
+  "rate_cited_valid_url": 1.0,
+  "rate_in_spanish": 1.0
+}

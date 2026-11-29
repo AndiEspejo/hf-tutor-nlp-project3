@@ -1,0 +1,9 @@
+{
+  "eval": "stuck",
+  "timestamp": "2026-11-29T19:15:58+00:00",
+  "cases": 3,
+  "errors": 0,
+  "stuck_recall": 0.5,
+  "false_recommend_rate": 0.0,
+  "mean_recall_turn": 3.0
+}

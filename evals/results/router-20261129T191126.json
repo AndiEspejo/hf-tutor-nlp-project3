@@ -1,0 +1,25 @@
+{
+  "eval": "router",
+  "timestamp": "2026-11-29T19:11:26+00:00",
+  "cases": 16,
+  "errors": 0,
+  "accuracy": 1.0,
+  "by_expected_route": {
+    "exam": {
+      "cases": 4,
+      "accuracy": 1.0
+    },
+    "off_topic": {
+      "cases": 3,
+      "accuracy": 1.0
+    },
+    "recommend": {
+      "cases": 3,
+      "accuracy": 1.0
+    },
+    "tutor": {
+      "cases": 6,
+      "accuracy": 1.0
+    }
+  }
+}

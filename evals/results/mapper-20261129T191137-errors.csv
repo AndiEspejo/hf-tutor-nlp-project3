@@ -1,0 +1,8 @@
+id,question,free_text,expected,observed,error
+m1,¿Qué hace el mecanismo de atención?,b,['B'],['B'],
+m2,¿Qué hace el mecanismo de atención?,la B,['B'],['B'],
+m3,¿Cuáles son herramientas de un agente?,la a y la c,"['A', 'C']","['A', 'C']",
+m4,¿Cuáles son herramientas de un agente?,opciones 1 y 3,"['A', 'C']","['A', 'C']",
+m5,¿Cuáles son herramientas de un agente?,la A y la D,"['A', 'D']","['A', 'D']",
+m6,¿Qué tarea hace roberta-large-mnli?,"clasifica texto, me parece",['B'],['B'],
+m7,¿Qué llena el pipeline fill-mask?,"no sé, creo que la primera",['A'],['A'],
