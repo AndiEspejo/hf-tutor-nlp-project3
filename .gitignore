@@ -10,3 +10,9 @@ test-results/
 playwright-report/
 .atl/
 odd/
+
+# Herramientas de agente/IA locales (no son parte del entregable)
+.agents/
+.claude/
+skills-lock.json
+tools/
