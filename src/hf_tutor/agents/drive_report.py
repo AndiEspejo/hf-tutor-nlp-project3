@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from pathlib import Path
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -19,11 +20,17 @@ _MIME = "text/markdown"
 
 
 class McpDrivePublisher:
-    """Publica/actualiza el reporte: `search_files` -> `upload_file_revision` o `create_file`."""
+    """Publica/actualiza el reporte: search -> `upload_file_revision` o `create_file`.
 
-    def __init__(self, url: str, token: str) -> None:
+    Guarda el `file_id` del reporte en disco (id_path) para reutilizar el mismo
+    documento entre turnos y reinicios; la busqueda queda como respaldo.
+    """
+
+    def __init__(self, url: str, token: str, project: str = "", id_path: str | Path | None = None) -> None:
         self._url = url
         self._token = token
+        self._project = project
+        self._id_path = Path(id_path) if id_path is not None else None
 
     def publish(self, markdown: str) -> str:
         tools = self._tools()
@@ -32,25 +39,38 @@ class McpDrivePublisher:
             result = asyncio.run(tools[name].ainvoke(args))
             return self._as_json(result)
 
-        existing = self._search(call)
-        if existing:
-            file_id = existing["id"]
+        file_id = self._stored_id()
+        if file_id:
             result = call(
                 "upload_file_revision",
                 {"fileId": file_id, "textContent": markdown, "contentMimeType": _MIME},
             )
-        else:
-            file_id = None
+            return result.get("viewUrl") or file_id
+
+        existing = self._search(call)
+        if existing:
+            file_id = existing["id"]
+            self._store_id(file_id)
             result = call(
-                "create_file",
-                {
-                    "title": REPORT_TITLE,
-                    "textContent": markdown,
-                    "contentMimeType": _MIME,
-                    "disableConversionToGoogleType": True,
-                },
+                "upload_file_revision",
+                {"fileId": file_id, "textContent": markdown, "contentMimeType": _MIME},
             )
-        return result.get("viewUrl") or result.get("id") or file_id or ""
+            return result.get("viewUrl") or file_id
+
+        result = call(
+            "create_file",
+            {
+                "title": REPORT_TITLE,
+                "textContent": markdown,
+                "contentMimeType": _MIME,
+                "disableConversionToGoogleType": True,
+            },
+        )
+        new_id = result.get("id")
+        if isinstance(new_id, str) and new_id:
+            self._store_id(new_id)
+            file_id = new_id
+        return result.get("viewUrl") or file_id or ""
 
     def _tools(self) -> dict[str, Any]:
         async def _collect() -> dict[str, Any]:
@@ -60,7 +80,7 @@ class McpDrivePublisher:
                 "drive": {
                     "transport": "streamable_http",
                     "url": self._url,
-                    "headers": {"Authorization": f"Bearer {self._token}"},
+                    "headers": self._auth_headers(),
                 }
             }
             client = MultiServerMCPClient(config)
@@ -68,12 +88,38 @@ class McpDrivePublisher:
 
         return asyncio.run(_collect())
 
+    def _auth_headers(self) -> dict[str, str]:
+        headers = {"Authorization": f"Bearer {self._token}"}
+        if self._project:
+            # Los tokens ADC locales deben nombrar su quota project para el MCP de Drive.
+            headers["x-goog-user-project"] = self._project
+        return headers
+
     def _search(self, call) -> dict[str, Any] | None:
         payload = call("search_files", {"query": f"title contains '{REPORT_TITLE}'", "pageSize": 5})
         for file in payload.get("files", []):
             if file.get("title") == REPORT_TITLE and file.get("id"):
                 return file
         return None
+
+    # -- id cache local ---------------------------------------------------
+
+    def _stored_id(self) -> str:
+        if self._id_path is None:
+            return ""
+        try:
+            return self._id_path.read_text().strip() if self._id_path.is_file() else ""
+        except OSError:
+            return ""
+
+    def _store_id(self, file_id: str) -> None:
+        if self._id_path is None or not file_id:
+            return
+        try:
+            self._id_path.parent.mkdir(parents=True, exist_ok=True)
+            self._id_path.write_text(file_id)
+        except OSError as exc:
+            logger.warning("drive report id store failed: %s", exc)
 
     def _as_json(self, result: Any) -> dict[str, Any]:
         if isinstance(result, str):

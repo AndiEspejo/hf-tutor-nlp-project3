@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 from langchain.agents import create_agent
@@ -228,7 +229,12 @@ def build_deps(settings: Settings, index: CourseIndex) -> Deps:
         if not settings.drive_report
         else LLMReporter(
             make_llm(settings),
-            McpDrivePublisher(settings.drive_mcp_url, settings.drive_access_token),
+            McpDrivePublisher(
+                settings.drive_mcp_url,
+                settings.drive_access_token,
+                settings.drive_project,
+                id_path=Path(settings.data_dir) / "drive_report_id.txt",
+            ),
             method=method,
         ),
     )

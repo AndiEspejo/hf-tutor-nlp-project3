@@ -140,7 +140,12 @@ def test_anthropic_provider_allows_a_missing_key_when_not_required(monkeypatch) 
 
 
 def test_drive_reporting_is_off_by_default(monkeypatch) -> None:
-    for var in ("HF_TUTOR_DRIVE_REPORT", "HF_TUTOR_DRIVE_TOKEN", "HF_TUTOR_DRIVE_MCP_URL"):
+    for var in (
+        "HF_TUTOR_DRIVE_REPORT",
+        "HF_TUTOR_DRIVE_TOKEN",
+        "HF_TUTOR_DRIVE_MCP_URL",
+        "HF_TUTOR_DRIVE_PROJECT",
+    ):
         monkeypatch.delenv(var, raising=False)
 
     settings = load_settings(env_file=None, require_api_key=False)
@@ -148,17 +153,35 @@ def test_drive_reporting_is_off_by_default(monkeypatch) -> None:
     assert settings.drive_report is False
     assert settings.drive_access_token == ""
     assert settings.drive_mcp_url == "https://drivemcp.googleapis.com/mcp/v1self"
+    assert settings.drive_project == ""
 
 
-def test_drive_reporting_reads_its_three_env_vars(monkeypatch) -> None:
+def test_drive_reporting_reads_its_env_vars(monkeypatch) -> None:
     monkeypatch.setenv("HF_TUTOR_DRIVE_REPORT", "true")
     monkeypatch.setenv("HF_TUTOR_DRIVE_TOKEN", "t0k")
     monkeypatch.setenv("HF_TUTOR_DRIVE_MCP_URL", "https://drivemcp.googleapis.com/mcp/v1")
+    monkeypatch.setenv("HF_TUTOR_DRIVE_PROJECT", "my-quota-project")
 
     settings = load_settings(env_file=None, require_api_key=False)
 
-    assert (settings.drive_report, settings.drive_mcp_url, settings.drive_access_token) == (
+    assert (
+        settings.drive_report,
+        settings.drive_mcp_url,
+        settings.drive_access_token,
+        settings.drive_project,
+    ) == (
         True,
         "https://drivemcp.googleapis.com/mcp/v1",
         "t0k",
+        "my-quota-project",
     )
+
+
+def test_drive_project_env_var(monkeypatch) -> None:
+    monkeypatch.delenv("HF_TUTOR_DRIVE_PROJECT", raising=False)
+    settings = load_settings(env_file=None, require_api_key=False)
+    assert settings.drive_project == ""
+
+    monkeypatch.setenv("HF_TUTOR_DRIVE_PROJECT", "my-quota-project")
+    settings = load_settings(env_file=None, require_api_key=False)
+    assert settings.drive_project == "my-quota-project"

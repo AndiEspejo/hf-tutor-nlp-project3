@@ -43,6 +43,7 @@ class Settings:
     drive_report: bool = False
     drive_mcp_url: str = DEFAULT_DRIVE_MCP_URL
     drive_access_token: str = ""
+    drive_project: str = ""
 
     @property
     def chroma_dir(self) -> Path:
@@ -84,4 +85,5 @@ def load_settings(env_file: str | Path | None = ".env", *, require_api_key: bool
         drive_report=os.getenv("HF_TUTOR_DRIVE_REPORT", "").strip().lower() in _TRUTHY,
         drive_mcp_url=os.getenv("HF_TUTOR_DRIVE_MCP_URL", DEFAULT_DRIVE_MCP_URL).strip(),
         drive_access_token=os.getenv("HF_TUTOR_DRIVE_TOKEN", "").strip(),
+        drive_project=os.getenv("HF_TUTOR_DRIVE_PROJECT", "").strip(),
     )
