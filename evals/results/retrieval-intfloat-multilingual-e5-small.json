@@ -7,7 +7,7 @@
     5
   ],
   "dataset_size": 172,
-  "timestamp": "2026-11-24T06:31:08+00:00",
+  "timestamp": "2026-11-29T22:59:42+00:00",
   "relevance": "Approximate: a retrieved chunk is relevant when it has the quiz's course and unit_title (quiz pages are not indexed).",
   "metrics": {
     "overall": {
@@ -28,7 +28,7 @@
         "5": {
           "hit": 0.8081395348837209,
           "mrr": 0.7031976744186047,
-          "precision": 0.5930232558139535,
+          "precision": 0.5918604651162791,
           "zero_hit_queries": 33
         }
       }
@@ -75,7 +75,7 @@
           "5": {
             "hit": 0.7669172932330827,
             "mrr": 0.6474937343358396,
-            "precision": 0.5338345864661654,
+            "precision": 0.5323308270676691,
             "zero_hit_queries": 31
           }
         }
