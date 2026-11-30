@@ -14,7 +14,9 @@ evaluación experimental.
 El desarrollo completo está en el notebook
 [`notebooks/informe-tecnico.ipynb`](./notebooks/informe-tecnico.ipynb)
 ([abrir en Google Colab](https://colab.research.google.com/github/AndiEspejo/hf-tutor-nlp-project3/blob/main/notebooks/informe-tecnico.ipynb)),
-con espejo legible en [`INFORME.md`](./INFORME.md).
+con espejo legible en [`INFORME.md`](./INFORME.md) y la versión PDF de entrega en
+[`docs/hf-tutor-informe.pdf`](./docs/hf-tutor-informe.pdf) (incluye consideraciones éticas y el
+mapeo contra la rúbrica del proyecto).
 
 ## Certificación del material que usa este tutor 🎓
 
