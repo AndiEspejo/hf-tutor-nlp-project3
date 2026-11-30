@@ -16,6 +16,18 @@ El desarrollo completo está en el notebook
 ([abrir en Google Colab](https://colab.research.google.com/github/AndiEspejo/hf-tutor-nlp-project3/blob/main/notebooks/informe-tecnico.ipynb)),
 con espejo legible en [`INFORME.md`](./INFORME.md).
 
+## Certificación del curso que enseña este tutor 🎓
+
+Quien construyó este proyecto completó el mismo curso que el tutor usa como material, y presenta
+dos certificados oficiales de Hugging Face (2026-11-30):
+
+| Certificado | Alcance | Emisión |
+|---|---|---|
+| [Certificate of Achievement — Fundamentals of Agents](https://huggingface.co/spaces/agents-course/unit1-certification-app) | Unidad 1: *Foundations of Agents* (quiz ≥80%) + demo del proyecto | 2026-11-30 |
+| [Certificate of Excellence](https://huggingface.co/spaces/agents-course/unit_1_quiz) | Agents Course completo de Hugging Face | 2026-11-30 |
+
+Video del recorrido de certificación: [demo en YouTube](https://www.youtube.com/watch?v=5b-T6jERj-4).
+
 ## Problemas abordados
 
 | Componente | Tipo de problema | Fuente de datos | Entrada → salida | Implementación |
